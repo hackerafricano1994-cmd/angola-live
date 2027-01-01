@@ -61,11 +61,51 @@ body.claro .folha{background:#fff;color:#111}
 .switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff}
 .switch.on{background:#25c05e}.switch.on::after{left:25px}
 .chip{display:inline-block;background:#2a2a2c;color:#fff;border-radius:20px;padding:8px 14px;margin:4px;cursor:pointer}
+#camera{padding:0;background:#000}
+#cam2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1a1a2e}
+.camTopo{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px;z-index:3;text-shadow:0 1px 4px #000}
+.somBtn{background:#0008;color:#fff;border:0;border-radius:22px;padding:9px 16px;font-weight:bold;cursor:pointer}
+.camLado{display:flex;flex-direction:column;gap:20px;text-align:center;font-size:11px}
+.camLado div{cursor:pointer}.camLado span{font-size:26px;display:block}
+.camBaixo{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px;text-align:center;text-shadow:0 1px 4px #000}
+.modos{display:flex;justify-content:center;gap:20px;font-weight:bold;margin-bottom:16px}
+.modos span{opacity:.65;cursor:pointer}.modos .on{opacity:1}
+.gravar{width:78px;height:78px;border-radius:50%;border:6px solid #fff;background:#fe2c55;cursor:pointer;margin:auto}
+.gravar.foto{background:#fff}
+.filtros{display:flex;justify-content:center;gap:12px;font-size:30px;margin:12px 0}
+.filtros span{cursor:pointer;background:#0008;border-radius:50%;width:48px;height:48px;display:grid;place-items:center}
+.camTabs{display:flex;justify-content:space-between;align-items:center;font-weight:bold;padding:8px 6px}
+.camTabs span{opacity:.65;cursor:pointer}.camTabs .on{opacity:1}
+.galeria{width:44px;height:44px;border-radius:8px;border:2px solid #fff;background:linear-gradient(135deg,#25f4ee,#fe2c55);display:grid;place-items:center;font-size:20px;cursor:pointer}
+#contagem{position:absolute;inset:0;display:none;place-items:center;font-size:110px;font-weight:bold;z-index:4}
 </style></head><body>
 <header class="topo" id="topo"><button class="icone" onclick="abrir('lives')">📺</button>
 <nav class="tabs"><span onclick="filtrar('comunidade',this)">Comunidade</span><span onclick="filtrar('seguir',this)">A seguir</span><span class="on" onclick="filtrar('ti',this)">Para Ti</span></nav>
 <button class="icone" onclick="abrir('pesquisa')">🔍</button></header>
 <main id="feed"></main>
+<section class="pagina" id="camera">
+<video id="cam2" autoplay playsinline muted></video><div id="contagem"></div>
+<div class="camTopo"><span onclick="fecharCamera()" style="font-size:28px;cursor:pointer">✕</span>
+<button class="somBtn" id="somBtn" onclick="adicionarSom()">🎵 Adicionar som</button>
+<div class="camLado">
+<div onclick="virarCamera()"><span>🔄</span>Virar</div>
+<div onclick="flash()"><span>⚡</span>Flash</div>
+<div onclick="temporizador()"><span>⏱️</span>Tempo</div>
+<div onclick="formato()"><span>🖼️</span>Formato</div>
+<div onclick="alert('Efeitos nas carinhas em baixo')"><span>✨</span>Efeitos</div>
+</div></div>
+<div class="camBaixo">
+<nav class="modos"><span onclick="modo(this,600)">10 min</span><span class="on" onclick="modo(this,60)">60 s</span>
+<span onclick="modo(this,15)">15 s</span><span onclick="modoFoto(this)">FOTO</span><span onclick="modoTexto()">TEXTO</span></nav>
+<div class="filtros"><span onclick="efeito('')">🙂</span><span onclick="efeito('sepia(1)')">😎</span>
+<span onclick="efeito('grayscale(1)')">🤖</span><span onclick="efeito('saturate(2)')">🤩</span>
+<span onclick="efeito('hue-rotate(90deg)')">👽</span></div>
+<div class="gravar" id="btnGravar" onclick="gravar()"></div>
+<p id="camEstado">Carrega no botão para gravar</p>
+<nav class="camTabs"><div class="galeria" onclick="$('videoInput').click()">🖼️</div>
+<span onclick="fecharCamera();abrirLive()">LIVE</span><span class="on">CÂMARA</span>
+<span onclick="fecharCamera();abrir('criar')">CRIAR</span><span style="width:44px"></span></nav>
+</div></section>
 <section class="pagina" id="pesquisa" style="padding-top:16px">
 <div class="cabeca"><span onclick="abrir('feed')" style="font-size:24px;cursor:pointer">←</span><b>Pesquisar</b><span></span></div>
 <input placeholder="Utilizadores, hashtags, sons..." oninput="buscar(this.value)">
@@ -145,8 +185,8 @@ Bio<input id="eBio" placeholder="Conta quem és...">Link<input id="eLink" placeh
 <h3>Partilhar</h3><div class="partilha">
 <div onclick="copiarLink()"><span>🔗</span>Copiar link</div><div onclick="whats()"><span>💬</span>WhatsApp</div>
 <div onclick="fecharP();marcar(atual,'republicado')"><span>↪️</span>Republicar</div>
-<div onclick="fecharP();alert('Dueto');abrir('criar')"><span>👥</span>Dueto</div>
-<div onclick="fecharP();alert('Stitch');abrir('criar')"><span>✂️</span>Stitch</div>
+<div onclick="fecharP();alert('Dueto');abrirCamera()"><span>👥</span>Dueto</div>
+<div onclick="fecharP();alert('Stitch');abrirCamera()"><span>✂️</span>Stitch</div>
 <div onclick="alert('Guardado')"><span>🔖</span>Guardar</div>
 <div onclick="naoInteressa()"><span>🚫</span>Não interessa</div>
 <div onclick="fecharP();alert('Denúncia enviada')"><span>⚠️</span>Denunciar</div>
@@ -154,7 +194,7 @@ Bio<input id="eBio" placeholder="Conta quem és...">Link<input id="eLink" placeh
 <nav class="barra" id="barra">
 <div class="on" onclick="abrir('feed',this)">⌂<br>Início</div>
 <div onclick="abrir('amigos',this)">👥<br>Amigos</div>
-<div class="mais" onclick="abrir('criar')">+</div>
+<div class="mais" onclick="abrirCamera()">+</div>
 <div onclick="abrir('entrada',this)">💬<br>C. de entrada<i class="badge">3</i></div>
 <div onclick="abrir('perfil',this)">👤<br>Perfil</div></nav>
 <script>
@@ -170,10 +210,49 @@ let rascunhos=JSON.parse(localStorage.getItem('alRasc')||'[]');
 let definicoes=JSON.parse(localStorage.getItem('alDef')||'{}');
 let chats=JSON.parse(localStorage.getItem('alChats')||'{}');
 let lista=k=>Object.keys(estado).filter(u=>estado[u][k]);
+let stream=null,gravador=null,pedacos=[],modoAtual='video',duracao=60,frente=true,somAtual='som original',efeitoAtual='';
+async function abrirCamera(){abrir('camera');
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:frente?'user':'environment'},audio:true});
+$('cam2').srcObject=stream;$('camEstado').textContent='Carrega no botão para gravar'}
+catch(e){$('camEstado').textContent='Permite a câmara no navegador'}}
+function fecharCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;abrir('feed')}
+function virarCamera(){frente=!frente;if(stream)stream.getTracks().forEach(t=>t.stop());abrirCamera()}
+function flash(){let t=stream&&stream.getVideoTracks()[0];
+if(t&&t.getCapabilities&&t.getCapabilities().torch){t.applyConstraints({advanced:[{torch:true}]});alert('Flash ligado ⚡')}
+else alert('Flash só na câmara de trás')}
+function temporizador(){let n=3;$('contagem').style.display='grid';$('contagem').textContent=n;
+let i=setInterval(()=>{n--;if(n==0){clearInterval(i);$('contagem').style.display='none';gravar()}
+else $('contagem').textContent=n},1000)}
+function formato(){$('cam2').style.objectFit=$('cam2').style.objectFit=='contain'?'cover':'contain'}
+function efeito(f){efeitoAtual=f;$('cam2').style.filter=f}
+function adicionarSom(){let s=prompt('Nome do som:','Kuduro Pesado');if(s){somAtual=s;$('somBtn').textContent='🎵 '+s}}
+function modo(el,d){document.querySelectorAll('.modos span').forEach(s=>s.classList.remove('on'));el.classList.add('on');
+modoAtual='video';duracao=d;$('btnGravar').classList.remove('foto');$('camEstado').textContent='Gravar até '+d+' segundos'}
+function modoFoto(el){document.querySelectorAll('.modos span').forEach(s=>s.classList.remove('on'));el.classList.add('on');
+modoAtual='foto';$('btnGravar').classList.add('foto');$('camEstado').textContent='Carrega para tirar foto'}
+function modoTexto(){let t=prompt('Escreve o teu texto:');if(!t)return;
+videos.unshift({u:'hacker.africano7',d:t,som:somAtual,img:'https://picsum.photos/seed/texto'+Date.now()+'/600/1000',g:0,c:0,s:0,r:0,t:'ti'});
+fecharCamera();desenhar();alert('Texto publicado! 🎉')}
+function gravar(){
+if(modoAtual=='foto'){let c=document.createElement('canvas');c.width=$('cam2').videoWidth||600;c.height=$('cam2').videoHeight||1000;
+c.getContext('2d').drawImage($('cam2'),0,0);
+videos.unshift({u:'hacker.africano7',d:prompt('Legenda da foto:','A minha foto 🇦🇴')||'Foto',som:somAtual,img:c.toDataURL(),g:0,c:0,s:0,r:0,t:'ti',filtro:efeitoAtual});
+fecharCamera();desenhar();alert('Foto publicada! 📸');return}
+if(gravador&&gravador.state=='recording'){gravador.stop();return}
+if(!stream)return alert('Câmara desligada');
+pedacos=[];gravador=new MediaRecorder(stream);
+gravador.ondataavailable=e=>pedacos.push(e.data);
+gravador.onstop=()=>{let url=URL.createObjectURL(new Blob(pedacos,{type:'video/webm'}));
+videos.unshift({u:'hacker.africano7',d:prompt('Legenda:','O meu vídeo 🇦🇴')||'Vídeo',som:somAtual,v:url,g:0,c:0,s:0,r:0,t:'ti',filtro:efeitoAtual});
+meusVideos.unshift(url);fecharCamera();desenhar();alert('Vídeo publicado! 🎉')};
+gravador.start();$('camEstado').textContent='🔴 A gravar... carrega outra vez para parar';
+setTimeout(()=>{if(gravador&&gravador.state=='recording')gravador.stop()},duracao*1000)}
 function desenhar(f='ti'){
 let vs=f=='ti'?videos:videos.filter(x=>x.t==f||x.u.includes(f)||x.d.toLowerCase().includes(f));
 $('feed').innerHTML=vs.map(x=>{let e=estado[x.u]||{},n=(comentarios[x.u]||[]).length;
-return `<article class="video"><video src="${x.v}" loop playsinline style="filter:${x.filtro||''}" onplay="this.playbackRate=${x.vel||1}" onclick="this.paused?this.play():this.pause()"></video>
+let midia=x.img?`<img src="${x.img}" style="width:100%;height:100%;object-fit:cover;filter:${x.filtro||''}">`
+:`<video src="${x.v}" loop playsinline style="filter:${x.filtro||''}" onplay="this.playbackRate=${x.vel||1}" onclick="this.paused?this.play():this.pause()"></video>`;
+return `<article class="video">${midia}
 <div class="info"><h3>@${x.u}</h3><p>${x.d} ${x.sticker||''}</p><p onclick="alert('Som: ${x.som}')" style="cursor:pointer">🎵 ${x.som}</p></div>
 <div class="acoes"><div class="avatar">🇦🇴<b onclick="this.remove()">+</b></div>
 <button onclick="marcar('${x.u}','gosto')">${e.gosto?'❤️':'🤍'}<small>${x.g+(e.gosto?1:0)}</small></button>
@@ -193,8 +272,8 @@ $('resultados').innerHTML='<h3>Utilizadores</h3>'+[...new Set(us.map(v=>v.u))].m
 function publicar(inp){let f=inp.files[0];if(!f)return;let d=prompt('Legenda:','O meu vídeo');
 if(d===null){rascunhos.push(f.name);localStorage.setItem('alRasc',JSON.stringify(rascunhos));atualizarRascunhos();alert('Rascunho');return}
 let url=URL.createObjectURL(f);
-videos.unshift({u:'hacker.africano7',d:d,som:'som original',v:url,g:0,c:0,s:0,r:0,t:'ti',filtro:$('filtro').value,vel:$('velocidade').value,sticker:$('sticker').value});
-meusVideos.unshift(url);desenhar();abrir('feed');alert('Publicado! '+$('audiencia').value)}
+videos.unshift({u:'hacker.africano7',d:d,som:somAtual,v:url,g:0,c:0,s:0,r:0,t:'ti',filtro:$('filtro').value,vel:$('velocidade').value,sticker:$('sticker').value});
+meusVideos.unshift(url);if(stream)fecharCamera();desenhar();abrir('feed');alert('Publicado!')}
 function agendar(){let h=prompt('Daqui a quantas horas?','2');if(h)alert('Agendado '+h+'h')}
 function verRascunhos(){alert(rascunhos.length?rascunhos.join('\n'):'Sem rascunhos.')}
 function atualizarRascunhos(){$('nRascunhos').textContent=rascunhos.length+' ›'}
@@ -248,7 +327,7 @@ interruptor('privada','🔒 Conta privada')+interruptor('comentarios','💬 Perm
 $('ftitulo').textContent=p[t][0];$('fconteudo').innerHTML=p[t][1]}
 function abrir(id,el){document.querySelectorAll('.pagina').forEach(p=>p.classList.remove('on'));
 $('feed').style.display=id=='feed'?'block':'none';$('topo').style.display=id=='feed'?'flex':'none';
-$('barra').style.display=(id=='criar'||id=='livecam')?'none':'flex';
+$('barra').style.display=(id=='criar'||id=='livecam'||id=='camera')?'none':'flex';
 if(id!='feed')$(id).classList.add('on');
 if(el){document.querySelectorAll('.barra div').forEach(d=>d.classList.remove('on'));el.classList.add('on')}}
 function filtrar(f,el){document.querySelectorAll('.tabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');desenhar(f)}
