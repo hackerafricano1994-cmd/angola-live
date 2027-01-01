@@ -89,9 +89,10 @@ body.claro .folha{background:#fff;color:#111}
 .pacotes div{background:#2a2a2c;color:#fff;border-radius:14px;padding:16px;text-align:center;cursor:pointer}
 .pacotes b{font-size:20px;display:block}
 .metodos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.metodo{border-radius:16px;padding:14px;cursor:pointer;color:#fff;min-height:104px;border:3px solid transparent}
+.metodo{border-radius:16px;padding:14px;cursor:pointer;color:#fff;min-height:132px;border:3px solid transparent}
 .metodo.on{border-color:#fff}
 .metodo b{font-size:17px;display:block}.metodo small{opacity:.9}
+.metodo img{height:44px;max-width:100%;object-fit:contain;background:#fff;border-radius:10px;padding:4px;margin-bottom:8px;display:block}
 .mc-express{background:linear-gradient(135deg,#009444,#0057a8)}
 .mc-unitel{background:linear-gradient(135deg,#e4002b,#7a0019)}
 .mc-afri{background:linear-gradient(135deg,#f26522,#8a2be2)}
@@ -101,7 +102,8 @@ body.claro .folha{background:#fff;color:#111}
 .mc-gift{background:linear-gradient(135deg,#fe2c55,#ff8a00)}
 .mc-tpa{background:linear-gradient(135deg,#444,#111)}
 .cartaoVisual{border-radius:18px;padding:20px;color:#fff;margin:14px 0;min-height:170px}
-.cartaoVisual .numero{font-size:23px;letter-spacing:2px;margin:34px 0 14px}
+.cartaoVisual img{height:52px;max-width:180px;object-fit:contain;background:#fff;border-radius:10px;padding:5px}
+.cartaoVisual .numero{font-size:23px;letter-spacing:2px;margin:26px 0 14px}
 .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .teclado button{background:#2a2a2c;color:#fff;border:0;border-radius:12px;padding:16px;font-size:22px;font-weight:bold;cursor:pointer}
 </style></head><body>
@@ -255,15 +257,16 @@ let compraMoedas=0,compraPreco=0,metodoAtual='express',campoAtivo=null;
 const idiomas={'1':['pt-PT','🇦🇴 Português'],'2':['pt-BR','🇧🇷 Português Brasil'],'3':['en-US','🇺🇸 English'],'4':['fr-FR','🇫🇷 Français'],'5':['es-ES','🇪🇸 Español'],'6':['de-DE','🇩🇪 Deutsch']};
 const metodosLevantar={'1':'📱 Multicaixa Express','2':'🏦 Transferência IBAN Angola','3':'📲 Unitel Money','4':'💳 Visa Internacional','5':'💳 Mastercard','6':'🅿️ PayPal'};
 const giftCards={'AO100':100,'AO550':550,'AO1200':1200,'AO6500':6500};
+const LOGO_VISA='https://www.maris-glow.nl/wp-content/uploads/2025/12/Visa_MarisGlow.png';
 const metodosPagamento=[
-{id:'express',classe:'mc-express',nome:'📱 Multicaixa Express',funcao:'Paga com o número do telemóvel ligado ao banco em Angola',tipo:'telefone'},
-{id:'unitel',classe:'mc-unitel',nome:'📲 Unitel Money',funcao:'Paga com saldo da conta Unitel Money',tipo:'telefone'},
-{id:'afri',classe:'mc-afri',nome:'📲 Afrimoney',funcao:'Paga com saldo da conta Afrimoney',tipo:'telefone'},
-{id:'visaao',classe:'mc-visaao',nome:'💳 Visa Virtual AO',funcao:'Cartão virtual de Angola para compras online',tipo:'cartao'},
-{id:'visa',classe:'mc-visa',nome:'💳 VISA Internacional',funcao:'Cartão Visa de qualquer país',tipo:'cartao'},
-{id:'master',classe:'mc-master',nome:'🔴🟠 Mastercard',funcao:'Cartão Mastercard de qualquer país',tipo:'cartao'},
-{id:'gift',classe:'mc-gift',nome:'🎁 Gift Card AO',funcao:'Escreve o código do cartão presente',tipo:'gift'},
-{id:'tpa',classe:'mc-tpa',nome:'🏧 TPA / Multicaixa',funcao:'Referência para pagar no TPA ou ATM',tipo:'referencia'}];
+{id:'express',classe:'mc-express',nome:'Multicaixa Express',logo:'https://icons.cmsbetconstruct.com/storage/medias/mobet-18761547/payment_18761547_a154dbd5c643a26a80003583afb1946a.png',funcao:'Paga com o número do telemóvel ligado ao banco em Angola',tipo:'telefone'},
+{id:'unitel',classe:'mc-unitel',nome:'Unitel Money',logo:'https://www.wiza.ao/images/unitelmoney.png',funcao:'Paga com saldo da conta Unitel Money',tipo:'telefone'},
+{id:'afri',classe:'mc-afri',nome:'Afrimoney',logo:'https://bantu.bet-angola.com/wp-content/uploads/2024/02/13845.png',funcao:'Paga com saldo da conta Afrimoney',tipo:'telefone'},
+{id:'visaao',classe:'mc-visaao',nome:'Visa Virtual AO',logo:LOGO_VISA,funcao:'Cartão virtual de Angola para compras online',tipo:'cartao'},
+{id:'visa',classe:'mc-visa',nome:'VISA Internacional',logo:LOGO_VISA,funcao:'Cartão Visa de qualquer país',tipo:'cartao'},
+{id:'master',classe:'mc-master',nome:'Mastercard',logo:'https://www.londontheatredirect.com/lib/static/media/payment-mastercard.27ca10d0.svg',funcao:'Cartão Mastercard de qualquer país',tipo:'cartao'},
+{id:'gift',classe:'mc-gift',nome:'🎁 Gift Card AO',logo:'',funcao:'Escreve o código do cartão presente',tipo:'gift'},
+{id:'tpa',classe:'mc-tpa',nome:'🏧 TPA / Multicaixa',logo:'',funcao:'Referência para pagar no TPA ou ATM',tipo:'referencia'}];
 function guardarCarteira(){localStorage.setItem('alCarteira',JSON.stringify(carteira))}
 function kz(n){return n.toLocaleString('pt-PT')+' Kz'}
 function soNumeros(s){return s.replace(/\D/g,'')}
@@ -284,16 +287,17 @@ campoAtivo.dispatchEvent(new Event('input'))}
 function comprar(moedas,preco){compraMoedas=moedas;compraPreco=preco;
 $('pagTitulo').textContent='Comprar '+moedas+' moedas · '+kz(preco);
 $('pagSaldo').textContent=carteira.moedas;
-$('metodos').innerHTML=metodosPagamento.map(m=>`<div class="metodo ${m.classe} ${m.id==metodoAtual?'on':''}" onclick="escolherMetodo('${m.id}')"><b>${m.nome}</b><small>${m.funcao}</small></div>`).join('');
+$('metodos').innerHTML=metodosPagamento.map(m=>`<div class="metodo ${m.classe} ${m.id==metodoAtual?'on':''}" onclick="escolherMetodo('${m.id}')">${m.logo?`<img src="${m.logo}" alt="${m.nome}">`:''}<b>${m.nome}</b><small>${m.funcao}</small></div>`).join('');
 $('pagamento').classList.add('on');escolherMetodo(metodoAtual)}
 function escolherMetodo(id){metodoAtual=id;
 document.querySelectorAll('.metodo').forEach((el,i)=>el.classList.toggle('on',metodosPagamento[i].id==id));
 let m=metodosPagamento.find(x=>x.id==id);let f=$('pagForm');
-if(m.tipo=='telefone')f.innerHTML=`<div class="cartaoVisual ${m.classe}"><b>${m.nome}</b><div class="numero" id="cartaoNumero">9•• ••• •••</div><small>${m.funcao}</small></div>
+let logo=m.logo?`<img src="${m.logo}" alt="${m.nome}">`:`<b>${m.nome}</b>`;
+if(m.tipo=='telefone')f.innerHTML=`<div class="cartaoVisual ${m.classe}">${logo}<div class="numero" id="cartaoNumero">9•• ••• •••</div><small>${m.funcao}</small></div>
 <label>Número de telemóvel</label>
 <input id="pagCampo" type="tel" inputmode="numeric" placeholder="9XX XXX XXX" onfocus="campoAtivo=this" oninput="formatarTelefone(this);$('cartaoNumero').textContent=this.value||'9•• ••• •••'">
 ${tecladoHTML()}`;
-else if(m.tipo=='cartao')f.innerHTML=`<div class="cartaoVisual ${m.classe}"><b>${m.nome}</b><div class="numero" id="cartaoNumero">•••• •••• •••• ••••</div>
+else if(m.tipo=='cartao')f.innerHTML=`<div class="cartaoVisual ${m.classe}">${logo}<div class="numero" id="cartaoNumero">•••• •••• •••• ••••</div>
 <div class="linha"><span id="cartaoNome">NOME NO CARTÃO</span><span id="cartaoValidade">MM/AA</span></div></div>
 <label>Número do cartão</label>
 <input id="pagCampo" type="tel" inputmode="numeric" placeholder="XXXX XXXX XXXX XXXX" onfocus="campoAtivo=this" oninput="formatarCartao(this)">
