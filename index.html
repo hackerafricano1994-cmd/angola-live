@@ -30,33 +30,8 @@ input,select{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px 
 .cabeca{display:flex;justify-content:space-between;align-items:center}
 .stats{display:flex;gap:28px;margin:14px 0}.stats div{text-align:center}.stats b{font-size:19px;display:block}
 .bio{background:#2a2a2c;color:#fff;border:0;border-radius:22px;padding:9px 16px;cursor:pointer}
-.ptabs{display:flex;justify-content:space-around;border-bottom:1px solid #333;margin:18px -14px 0;padding:0 4px}
+.ptabs{display:flex;justify-content:space-around;border-bottom:1px solid #333;margin:18px -14px 0}
 .ptabs span{font-size:23px;padding:10px 8px;opacity:.55;cursor:pointer}
 .ptabs .on{opacity:1;border-bottom:3px solid #fff}
 .grelha{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:2px -14px 0}
-.grelha div{position:relative;aspect-ratio:3/4;background:#222}
-.grelha img{width:100%;height:100%;object-fit:cover;display:block}
-.grelha small{position:absolute;left:6px;bottom:6px;font-weight:bold;text-shadow:0 1px 4px #000}
-.vazio{text-align:center;padding:44px 10px;opacity:.8}
-</style></head><body>
-
-<header class="topo" id="topo">
-<button class="icone" onclick="abrir('lives')">📺</button>
-<nav class="tabs"><span onclick="filtrar('comunidade',this)">Comunidade</span><span onclick="filtrar('seguir',this)">A seguir</span><span class="on" onclick="filtrar('ti',this)">Para Ti</span></nav>
-<button class="icone" onclick="pesquisar()">🔍</button>
-</header>
-
-<main id="feed"></main>
-
-<section class="pagina" id="lives"><h2>📺 LIVE</h2><p>Diretos a acontecer agora</p>
-<div class="card"><span class="selo">AO VIVO</span><h3>🇦🇴 Luanda ao vivo</h3><p>1.2K a assistir</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
-<div class="card"><span class="selo">AO VIVO</span><h3>⚽ Futebol de bairro</h3><p>843 a assistir · Cazenga</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
-<button class="acao" style="width:100%" onclick="alert('Fazer live fica ativo com o Supabase')">🔴 Fazer live</button></section>
-
-<section class="pagina" id="amigos"><h2>👥 Amigos</h2>
-<div class="card linha"><span>🇦🇴 Angola Oficial<br><small>@angola.oficial</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
-<div class="card linha"><span>🎵 Kuduro Hits<br><small>@kuduro.hits</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
-<div class="card linha"><span>😂 Humor AO<br><small>@humor.ao</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div></section>
-
-<section class="pagina" id="entrada"><h2>📥 C. de entrada</h2>
-<div class="card">
+.grelha div{position:relative;aspect-ratio:3/4;background:#
