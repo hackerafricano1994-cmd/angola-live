@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Angola.live</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;overflow:hidden}
+.topo{position:fixed;top:0;width:100%;text-align:center;padding:15px;z-index:10;font-size:22px;font-weight:bold}
+.topo span{color:#f9d616}
+.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
+.video{height:100vh;scroll-snap-align:start;position:relative}
+video{width:100%;height:100%;object-fit:cover}
+.info{position:absolute;left:15px;bottom:90px;z-index:5}
+.acoes{position:absolute;right:15px;bottom:90px;display:flex;flex-direction:column;gap:20px;text-align:center;font-size:28px;z-index:5}
+.acoes small{display:block;font-size:12px}
+.menu{position:fixed;bottom:0;width:100%;display:flex;justify-content:space-around;padding:15px;background:#000;border-top:1px solid #222;z-index:10}
+.criar{background:#cc092f;color:#fff;padding:5px 18px;border-radius:8px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="topo">Angola<span>.live</span></div>
+<div class="feed" id="feed"></div>
+<div class="menu">
+<div>🏠<br><small>Início</small></div>
+<div class="criar">+ Criar</div>
+<div>👤<br><small>Perfil</small></div>
+</div>
+<script>
+const memes=[
+{user:"@andre.informatico",legenda:"Primeiro meme da Angola.live 😂🇦🇴",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"},
+{user:"@luanda.memes",legenda:"Quando o táxi passa cheio 😭",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"},
+{user:"@angola.live",legenda:"Arrasta para cima 👆",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"}
+];
+const feed=document.getElementById("feed");
+memes.forEach(m=>{
+feed.innerHTML+=`<div class="video"><video src="${m.video}" loop autoplay muted playsinline onclick="this.muted=!this.muted"></video><div class="info"><h3>${m.user}</h3><p>${m.legenda}</p></div><div class="acoes"><div>🤍<small>Gosto</small></div><div>💬<small>Comentar</small></div><div>↗️<small>Partilhar</small></div></div></div>`;
+});
+</script>
+</body>
+</html>
