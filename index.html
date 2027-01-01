@@ -18,14 +18,16 @@ video{width:100%;height:100%;object-fit:cover}
 .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#fe2c55,#25f4ee);display:grid;place-items:center;font-size:24px;border:2px solid #fff;position:relative;overflow:hidden;background-size:cover;background-position:center}
 .avatar b{position:absolute;bottom:-2px;background:#fe2c55;width:20px;height:20px;border-radius:50%;font-size:16px;line-height:20px}
 .barra{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#000;color:#fff;display:flex;justify-content:space-around;align-items:center;padding:8px 2px;border-top:1px solid #333;text-align:center}
-.barra div{font-size:11px;line-height:1.3;width:64px;cursor:pointer;opacity:.75}
+.barra div{font-size:11px;line-height:1.3;width:64px;cursor:pointer;opacity:.75;position:relative}
 .barra div::first-line{font-size:22px}
 .barra .on{opacity:1;font-weight:bold}
 .mais{font-size:24px!important;line-height:28px!important;width:48px!important;height:32px;margin:auto;background:linear-gradient(90deg,#25f4ee 50%,#fe2c55 50%);border-radius:9px;color:#000;opacity:1!important}
+.badge{position:absolute;top:-4px;right:8px;background:#fe2c55;color:#fff;border-radius:50%;width:19px;height:19px;font-size:12px;line-height:19px;font-weight:bold}
 .pagina{display:none;padding:70px 14px 96px;min-height:100vh}.pagina.on{display:block}
 .card{background:#1c1c1e;color:#fff;border-radius:16px;padding:16px;margin:12px 0}
 body.claro .card{background:#f1f1f1;color:#111}
 .acao{background:#fe2c55;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:bold;cursor:pointer}
+.cinza{background:#2a2a2c;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:bold;cursor:pointer}
 input,select{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px solid #555}
 .linha{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .selo{background:#fe2c55;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:bold}
@@ -40,8 +42,8 @@ input,select{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px 
 .grelha img,.grelha video{width:100%;height:100%;object-fit:cover;display:block}
 .grelha small{position:absolute;left:6px;bottom:6px;font-weight:bold;text-shadow:0 1px 4px #000}
 .vazio{text-align:center;padding:44px 10px;opacity:.8}
-#menu,#comentarios{position:fixed;inset:0;z-index:20;background:#000c;display:none}
-#menu.on,#comentarios.on{display:block}
+.fundo{position:fixed;inset:0;z-index:20;background:#000c;display:none}
+.fundo.on{display:block}
 .folha{position:absolute;left:0;right:0;bottom:0;background:#1c1c1e;color:#fff;border-radius:22px 22px 0 0;padding:14px 20px 30px;max-height:88vh;overflow:auto}
 body.claro .folha{background:#fff;color:#111}
 .item{display:flex;align-items:center;gap:16px;padding:15px 2px;font-size:17px;cursor:pointer}
@@ -60,61 +62,127 @@ body.claro .folha{background:#fff;color:#111}
 .ctabs{position:fixed;bottom:0;left:0;right:0;background:#000;color:#fff;display:flex;justify-content:center;gap:34px;padding:16px;font-weight:bold;border-top:1px solid #333}
 .ctabs span{opacity:.6;cursor:pointer}.ctabs .on{opacity:1}
 #cam{width:100%;height:62vh;object-fit:cover;border-radius:18px;background:#222}
+.stories{display:flex;gap:14px;overflow:auto;padding:6px 0}
+.stories div{text-align:center;font-size:12px;cursor:pointer}
+.stories i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;font-size:30px;font-style:normal;border:3px solid #fe2c55;background:#222}
+.partilha{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;font-size:12px}
+.partilha div{cursor:pointer}.partilha span{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#2a2a2c;font-size:26px}
+.barraGrafico{display:flex;align-items:flex-end;gap:8px;height:120px;margin:14px 0}
+.barraGrafico div{flex:1;background:#fe2c55;border-radius:6px 6px 0 0;text-align:center;font-size:11px}
+.msg{max-width:78%;padding:10px 14px;border-radius:18px;margin:8px 0;background:#2a2a2c;color:#fff}
+.msg.eu{margin-left:auto;background:#fe2c55}
+.switch{width:52px;height:30px;border-radius:16px;background:#444;position:relative;cursor:pointer;flex:none}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff}
+.switch.on{background:#25c05e}.switch.on::after{left:25px}
+.chip{display:inline-block;background:#2a2a2c;color:#fff;border-radius:20px;padding:8px 14px;margin:4px;cursor:pointer}
 </style></head><body>
 <header class="topo" id="topo">
 <button class="icone" onclick="abrir('lives')">📺</button>
 <nav class="tabs"><span onclick="filtrar('comunidade',this)">Comunidade</span><span onclick="filtrar('seguir',this)">A seguir</span><span class="on" onclick="filtrar('ti',this)">Para Ti</span></nav>
-<button class="icone" onclick="pesquisar()">🔍</button></header>
+<button class="icone" onclick="abrir('pesquisa')">🔍</button></header>
 <main id="feed"></main>
+
+<section class="pagina" id="pesquisa" style="padding-top:16px">
+<div class="cabeca"><span style="font-size:24px;cursor:pointer" onclick="abrir('feed')">←</span><b>Pesquisar</b><span></span></div>
+<input id="q" placeholder="Utilizadores, hashtags, sons..." oninput="buscar(this.value)">
+<div><span class="chip" onclick="buscar('kuduro')">#kuduro</span><span class="chip" onclick="buscar('luanda')">#luanda</span><span class="chip" onclick="buscar('angola')">#angola</span><span class="chip" onclick="buscar('humor')">#humor</span></div>
+<div id="resultados"></div></section>
+
 <section class="pagina" id="criar" style="padding-top:16px">
 <div class="cabeca"><span style="font-size:24px;cursor:pointer" onclick="abrir('feed')">✕</span><b style="font-size:20px;letter-spacing:2px">CREATE</b><span style="width:24px"></span></div>
 <div class="ferramentas">
 <div onclick="document.getElementById('fotoInput').click()"><span>🖼️</span>Editor de fotos</div>
 <div onclick="legenda()"><span>💬</span>Legendas</div>
-<div onclick="document.getElementById('videoInput').click()"><span>✂️</span>Recorte</div></div>
+<div onclick="editor()"><span>✂️</span>Editor</div></div>
 <div class="novo" onclick="document.getElementById('videoInput').click()">
 <div style="font-size:44px">＋</div><h2 style="margin:6px">Novo vídeo</h2><p>Escolhe um vídeo da galeria e publica</p></div>
+<div class="card">
+<label>🎨 Filtro</label><select id="filtro"><option value="">Normal</option><option value="grayscale(1)">Preto e branco</option><option value="sepia(1)">Sépia</option><option value="saturate(2)">Vivo</option><option value="hue-rotate(90deg)">Colorido</option></select>
+<label>⏩ Velocidade</label><select id="velocidade"><option value="0.5">0.5x lenta</option><option value="1" selected>1x normal</option><option value="1.5">1.5x</option><option value="2">2x rápida</option></select>
+<label>👁️ Quem pode ver</label><select id="audiencia"><option>Todos</option><option>Amigos</option><option>Só eu</option></select>
+<label>😀 Autocolante</label><select id="sticker"><option value="">Nenhum</option><option>🔥</option><option>🇦🇴</option><option>😂</option><option>❤️</option><option>🎵</option></select>
+<button class="cinza" style="width:100%" onclick="agendar()">🕐 Agendar publicação</button></div>
 <div class="card linha" onclick="verRascunhos()" style="cursor:pointer"><span>🗂️ <b>Rascunhos</b></span><span id="nRascunhos">0 ›</span></div>
 <h3 style="margin-top:22px">Modelos</h3>
 <nav class="modelos"><span class="on" onclick="modelo(this)">Para ti</span><span onclick="modelo(this)">🎆 New Year</span><span onclick="modelo(this)">🎄 Christmas</span><span onclick="modelo(this)">🎵 Música</span></nav>
 <div class="mgrelha" id="mgrelha"></div><div style="height:70px"></div>
 <nav class="ctabs"><span onclick="document.getElementById('videoInput').click()">PUBLICAR</span><span class="on">CRIAR</span><span onclick="abrirLive()">LIVE</span></nav>
 </section>
+
 <section class="pagina" id="livecam" style="padding-top:16px">
 <div class="cabeca"><span style="font-size:24px;cursor:pointer" onclick="pararLive()">✕</span><b>🔴 LIVE</b><span></span></div>
 <p></p><video id="cam" autoplay playsinline muted></video><p id="liveEstado">A abrir a câmara...</p>
 <button class="acao" style="width:100%" onclick="alert('Estás ao vivo no teu telemóvel.')">Começar live</button></section>
+
 <section class="pagina" id="lives"><h2>📺 LIVE</h2><p>Diretos a acontecer agora</p>
-<div class="card"><span class="selo">AO VIVO</span><h3>🇦🇴 Luanda ao vivo</h3><p>1.2K a assistir</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
+<div class="card"><span class="selo">AO VIVO</span><h3>🇦🇴 Luanda ao vivo</h3><p>1.2K a assistir</p><button class="acao" onclick="alert('Entraste na live! 🎁 Podes enviar presentes')">Entrar</button></div>
 <button class="acao" style="width:100%" onclick="abrirLive()">🔴 Fazer live</button></section>
+
 <section class="pagina" id="amigos"><h2>👥 Amigos</h2>
+<div class="stories">
+<div onclick="alert('Story de Angola Oficial 🇦🇴')"><i>🇦🇴</i>angola</div>
+<div onclick="alert('Story de Kuduro Hits 🎵')"><i>🎵</i>kuduro</div>
+<div onclick="alert('Story de Humor AO 😂')"><i>😂</i>humor</div>
+<div onclick="document.getElementById('fotoInput').click()"><i>＋</i>O teu story</div></div>
 <div class="card linha"><span>🇦🇴 Angola Oficial<br><small>@angola.oficial</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
 <div class="card linha"><span>🎵 Kuduro Hits<br><small>@kuduro.hits</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
 <div class="card linha"><span>😂 Humor AO<br><small>@humor.ao</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div></section>
+
 <section class="pagina" id="entrada"><h2>📥 C. de entrada</h2>
+<div class="stories">
+<div onclick="alert('Story de Angola Oficial 🇦🇴')"><i>🇦🇴</i>angola</div>
+<div onclick="alert('Story de Kuduro Hits 🎵')"><i>🎵</i>kuduro</div>
+<div onclick="alert('Story de Humor AO 😂')"><i>😂</i>humor</div></div>
+<h3>Mensagens</h3>
+<div class="card linha" onclick="conversa('kuduro.hits')" style="cursor:pointer"><span>🎵 <b>@kuduro.hits</b><br><small>online agora 🟢</small></span><span>›</span></div>
+<div class="card linha" onclick="conversa('humor.ao')" style="cursor:pointer"><span>😂 <b>@humor.ao</b><br><small>ativo há 1h</small></span><span>›</span></div>
+<h3>Atividade</h3>
 <div class="card">❤️ Angola Oficial gostou do teu vídeo</div>
 <div class="card">👤 Novo seguidor: @kuduro.hits</div>
-<div class="card">↪️ O teu vídeo foi republicado</div></section>
+<div class="card">↪️ O teu vídeo foi republicado</div>
+<div class="card">💬 Novo comentário no teu vídeo</div></section>
+
+<section class="pagina" id="chat" style="padding-top:16px">
+<div class="cabeca"><span style="font-size:24px;cursor:pointer" onclick="abrir('entrada')">←</span><b id="chatNome"></b><span>📞</span></div>
+<div id="mensagens" style="min-height:55vh;padding-top:14px"></div>
+<div class="linha"><input id="msgTexto" placeholder="Mensagem..." style="flex:1">
+<button class="acao" onclick="enviarMsg()">Enviar</button></div></section>
+
 <section class="pagina" id="perfil" style="padding-top:18px">
-<div class="cabeca"><span style="font-size:22px">👤+</span><b style="font-size:19px">hacker africano⌄</b>
+<div class="cabeca"><span style="font-size:22px;cursor:pointer" onclick="alert('Convida amigos: angola-live-tau.vercel.app')">👤+</span><b style="font-size:19px" id="nomeTopo">hacker africano⌄</b>
 <span style="font-size:24px;cursor:pointer" onclick="document.getElementById('menu').classList.add('on')">☰</span></div>
 <div class="linha" style="align-items:flex-start;margin-top:22px">
 <div><div class="stats"><div><b>14</b>A seguir</div><div><b>36</b>Seguidores</div><div><b>291</b>Gostos</div></div>
-<p style="margin:4px 0"><b>@hacker.africano7</b></p>
-<button class="bio" id="bio" onclick="editarBio()">+ Adicionar bio</button></div>
+<p style="margin:4px 0"><b id="utilizador">@hacker.africano7</b></p>
+<p id="bioTexto" style="margin:4px 0"></p>
+<p id="linkTexto" style="margin:4px 0;color:#25f4ee"></p>
+<button class="bio" onclick="abrir('editar')">✏️ Editar perfil</button>
+<button class="bio" onclick="partilhar('hacker.africano7')">↗️ Partilhar perfil</button></div>
 <label><div class="avatar" id="minhaFoto" style="width:96px;height:96px;font-size:44px">🇦🇴<b style="width:28px;height:28px;font-size:22px;line-height:28px">+</b></div>
 <input type="file" accept="image/*" hidden onchange="trocarFoto(this)"></label></div>
 <nav class="ptabs"><span class="on" onclick="ptab('meus',this)">▦</span><span onclick="ptab('privados',this)">🔒</span>
 <span onclick="ptab('republicados',this)">↪️</span><span onclick="ptab('guardados',this)">🔖</span>
 <span onclick="ptab('gostados',this)">❤️</span></nav>
 <div id="pconteudo"></div></section>
+
+<section class="pagina" id="editar" style="padding-top:16px">
+<div class="cabeca"><span style="font-size:24px;cursor:pointer" onclick="abrir('perfil')">←</span><b>Editar perfil</b><span></span></div>
+<label>Nome</label><input id="eNome" value="hacker africano">
+<label>Utilizador</label><input id="eUser" value="hacker.africano7">
+<label>Bio</label><input id="eBio" placeholder="Conta quem és...">
+<label>Link</label><input id="eLink" placeholder="https://...">
+<button class="acao" style="width:100%" onclick="guardarPerfil()">Guardar</button></section>
+
 <section class="pagina" id="ferramenta" style="padding-top:18px">
 <button class="icone" onclick="abrir('perfil')">←</button><h2 id="ftitulo"></h2><div id="fconteudo"></div></section>
+
 <input type="file" id="videoInput" accept="video/*" hidden onchange="publicar(this)">
 <input type="file" id="fotoInput" accept="image/*" hidden onchange="editarFoto(this)">
-<div id="menu" onclick="if(event.target==this)this.classList.remove('on')"><div class="folha"><div class="puxador"></div>
+
+<div id="menu" class="fundo" onclick="if(event.target==this)this.classList.remove('on')"><div class="folha"><div class="puxador"></div>
 <div class="item" onclick="ferramenta('carteira')"><span>👛</span>Carteira</div>
 <div class="item" onclick="ferramenta('atividade')"><span>🕐</span>Centro de atividade</div>
+<div class="item" onclick="ferramenta('visitas')"><span>👣</span>Quem viu o meu perfil</div>
 <div class="item" onclick="ferramenta('offline')"><span>☁️</span>Vídeos offline</div>
 <div class="item" onclick="ferramenta('qr')"><span>🔳</span>O teu código QR</div>
 <div class="item" onclick="ferramenta('pesquisas')"><span>💡</span>Informações de pesquisas</div>
@@ -123,106 +191,42 @@ body.claro .folha{background:#fff;color:#111}
 <div class="item" onclick="ferramenta('empresarial')"><span>💼</span>Pacote Empresarial</div>
 <div class="item" onclick="ferramenta('definicoes')"><span>⚙️</span>Definições e privacidade</div>
 </div></div>
-<div id="comentarios" onclick="if(event.target==this)this.classList.remove('on')"><div class="folha"><div class="puxador"></div>
+
+<div id="comentarios" class="fundo" onclick="if(event.target==this)this.classList.remove('on')"><div class="folha"><div class="puxador"></div>
 <h3 id="ctitulo">Comentários</h3><div id="clista"></div>
 <div class="linha"><input id="ctexto" placeholder="Escreve um comentário..." style="flex:1">
 <button class="acao" onclick="comentar()">Enviar</button></div></div></div>
+
+<div id="partilhar" class="fundo" onclick="if(event.target==this)this.classList.remove('on')"><div class="folha"><div class="puxador"></div>
+<h3>Partilhar</h3><div class="partilha">
+<div onclick="copiarLink()"><span>🔗</span>Copiar link</div>
+<div onclick="whats()"><span>💬</span>WhatsApp</div>
+<div onclick="republicar()"><span>↪️</span>Republicar</div>
+<div onclick="dueto()"><span>👥</span>Dueto</div>
+<div onclick="stitch()"><span>✂️</span>Stitch</div>
+<div onclick="alert('Guardado nos favoritos 🔖')"><span>🔖</span>Guardar</div>
+<div onclick="naoInteressa()"><span>🚫</span>Não me interessa</div>
+<div onclick="denunciar()"><span>⚠️</span>Denunciar</div>
+</div></div></div>
+
 <nav class="barra" id="barra">
 <div class="on" onclick="abrir('feed',this)">⌂<br>Início</div>
 <div onclick="abrir('amigos',this)">👥<br>Amigos</div>
 <div class="mais" onclick="abrir('criar')">+</div>
-<div onclick="abrir('entrada',this)">💬<br>C. de entrada</div>
+<div onclick="abrir('entrada',this)">💬<br>C. de entrada<i class="badge">3</i></div>
 <div onclick="abrir('perfil',this)">👤<br>Perfil</div></nav>
+
 <script>
 let videos=[
-{u:'angola.oficial',d:'Bem-vindo ao Angola Live 🇦🇴',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',g:171,c:8,s:5,r:1,t:'ti'},
-{u:'kuduro.hits',d:'Novo som 🎵 #kuduro',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',g:342,c:21,s:18,r:7,t:'seguir'},
-{u:'humor.ao',d:'Só em Luanda 😂',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',g:980,c:64,s:90,r:33,t:'comunidade'}];
+{u:'angola.oficial',d:'Bem-vindo ao Angola Live 🇦🇴 #angola',som:'som original · angola.oficial',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',g:171,c:8,s:5,r:1,t:'ti'},
+{u:'kuduro.hits',d:'Novo som 🎵 #kuduro #luanda',som:'Kuduro Pesado · DJ AO',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',g:342,c:21,s:18,r:7,t:'seguir'},
+{u:'humor.ao',d:'Só em Luanda 😂 #humor',som:'som original · humor.ao',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',g:980,c:64,s:90,r:33,t:'comunidade'}];
 let meus=[11,100,76,92,589,204,37,450,128],meusVideos=[];
 let estado=JSON.parse(localStorage.getItem('al3')||'{}');
-let comentarios=JSON.parse(localStorage.getItem('alCom')||'{}'),atual='';
+let comentarios=JSON.parse(localStorage.getItem('alCom')||'{}'),atual='',chatAtual='';
 let rascunhos=JSON.parse(localStorage.getItem('alRasc')||'[]');
+let definicoes=JSON.parse(localStorage.getItem('alDef')||'{}');
+let chats=JSON.parse(localStorage.getItem('alChats')||'{}');
 function lista(k){return Object.keys(estado).filter(u=>estado[u][k])}
 function desenhar(f='ti'){
-let vs=f=='ti'?videos:videos.filter(x=>x.t==f||x.u.includes(f)||x.d.toLowerCase().includes(f));
-document.getElementById('feed').innerHTML=vs.map(x=>{
-let e=estado[x.u]||{},n=(comentarios[x.u]||[]).length;
-return `<article class="video"><video src="${x.v}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>
-<div class="info"><h3>@${x.u}</h3><p>${x.d}</p><p>🎵 som original</p></div>
-<div class="acoes"><div class="avatar">🇦🇴<b onclick="this.remove()">+</b></div>
-<button onclick="marcar('${x.u}','gosto')">${e.gosto?'❤️':'🤍'}<small>${x.g+(e.gosto?1:0)}</small></button>
-<button onclick="abrirComentarios('${x.u}')">💬<small>${x.c+n}</small></button>
-<button onclick="marcar('${x.u}','guardado')">${e.guardado?'🔖':'🏷️'}<small>${x.s+(e.guardado?1:0)}</small></button>
-<button onclick="marcar('${x.u}','republicado')">↪️<small>${x.r+(e.republicado?1:0)}</small></button>
-</div></article>`}).join('')||'<p style="padding:100px 20px">Sem resultados.</p>'}
-function marcar(u,k){estado[u]=estado[u]||{};estado[u][k]=!estado[u][k];
-localStorage.setItem('al3',JSON.stringify(estado));desenhar();
-if(k!='gosto')alert(estado[u][k]?'Feito ✅ Vê no teu Perfil':'Removido')}
-function publicar(inp){let f=inp.files[0];if(!f)return;
-let d=prompt('Legenda do vídeo:','O meu vídeo no Angola Live 🇦🇴');
-if(d===null){rascunhos.push(f.name);localStorage.setItem('alRasc',JSON.stringify(rascunhos));atualizarRascunhos();alert('Guardado nos Rascunhos 🗂️');return}
-let url=URL.createObjectURL(f);
-videos.unshift({u:'hacker.africano7',d:d,v:url,g:0,c:0,s:0,r:0,t:'ti'});
-meusVideos.unshift(url);desenhar();abrir('feed');alert('Publicado! 🎉')}
-function verRascunhos(){alert(rascunhos.length?'Rascunhos:\n'+rascunhos.join('\n'):'Ainda não tens rascunhos.')}
-function atualizarRascunhos(){document.getElementById('nRascunhos').textContent=rascunhos.length+' ›'}
-function legenda(){let d=prompt('Escreve a legenda:');if(d)alert('Legenda guardada: '+d)}
-function editarFoto(inp){if(inp.files[0])alert('Foto escolhida: '+inp.files[0].name)}
-function trocarFoto(inp){let f=inp.files[0];if(!f)return;
-let el=document.getElementById('minhaFoto');el.style.backgroundImage='url('+URL.createObjectURL(f)+')';el.firstChild.textContent=''}
-function abrirComentarios(u){atual=u;document.getElementById('ctitulo').textContent='Comentários · @'+u;
-let l=comentarios[u]||[];
-document.getElementById('clista').innerHTML=l.length?l.map(c=>'<div class="card"><b>@hacker.africano7</b><br>'+c+'</div>').join(''):'<p>Sê o primeiro a comentar.</p>';
-document.getElementById('comentarios').classList.add('on')}
-function comentar(){let t=document.getElementById('ctexto').value.trim();if(!t)return;
-comentarios[atual]=comentarios[atual]||[];comentarios[atual].push(t);
-localStorage.setItem('alCom',JSON.stringify(comentarios));
-document.getElementById('ctexto').value='';abrirComentarios(atual);desenhar()}
-async function abrirLive(){abrir('livecam');
-try{let s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-document.getElementById('cam').srcObject=s;document.getElementById('liveEstado').textContent='Câmara ligada ✅'}
-catch(e){document.getElementById('liveEstado').textContent='Permite a câmara no navegador.'}}
-function pararLive(){let c=document.getElementById('cam');
-if(c.srcObject)c.srcObject.getTracks().forEach(t=>t.stop());abrir('criar')}
-function modelo(el){document.querySelectorAll('.modelos span').forEach(s=>s.classList.remove('on'));el.classList.add('on');desenharModelos(el.textContent)}
-function desenharModelos(nome='Para ti'){
-document.getElementById('mgrelha').innerHTML=[1,2,3,4].map(i=>
-`<div onclick="document.getElementById('videoInput').click()"><img src="https://picsum.photos/seed/${nome}${i}/300/400"><small>${nome} ${i}</small></div>`).join('')}
-function ptab(t,el){
-document.querySelectorAll('.ptabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');
-let c=document.getElementById('pconteudo');
-if(t=='meus')c.innerHTML='<div class="grelha">'
-+meusVideos.map(v=>`<div><video src="${v}"></video><small>▶ novo</small></div>`).join('')
-+meus.map((n,i)=>`<div><img src="https://picsum.photos/seed/angola${i}/300/400"><small>▶ ${n}</small></div>`).join('')+'</div>';
-else if(t=='privados')c.innerHTML='<div class="vazio">🔒<h3>Vídeos privados</h3><p>Só tu vês estes vídeos.</p></div>';
-else{let l=lista(t=='guardados'?'guardado':t=='republicados'?'republicado':'gosto');
-c.innerHTML=l.length?'<div class="grelha">'+l.map(u=>`<div><img src="https://picsum.photos/seed/${u}/300/400"><small>@${u}</small></div>`).join('')+'</div>'
-:'<div class="vazio"><h3>Ainda está vazio</h3></div>'}}
-function ferramenta(t){
-document.getElementById('menu').classList.remove('on');abrir('ferramenta');
-let T=document.getElementById('ftitulo'),C=document.getElementById('fconteudo');
-const paginas={
-carteira:['👛 Carteira','<div class="card"><p>Saldo</p><h1>0 Kz</h1><p>Moedas: 0 🪙</p></div>'],
-atividade:['🕐 Centro de atividade',`<div class="card">❤️ Gostaste de ${lista('gosto').length} vídeos</div><div class="card">🔖 Guardaste ${lista('guardado').length} vídeos</div><div class="card">↪️ Republicaste ${lista('republicado').length} vídeos</div>`],
-offline:['☁️ Vídeos offline',lista('guardado').length?lista('guardado').map(u=>`<div class="card">⬇️ Vídeo de @${u}</div>`).join(''):'<div class="vazio">☁️<h3>Sem vídeos offline</h3></div>'],
-qr:['🔳 O teu código QR','<div style="text-align:center"><img style="background:#fff;padding:14px;border-radius:18px;width:240px" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https://angola-live-tau.vercel.app"><h3>@hacker.africano7</h3></div>'],
-pesquisas:['💡 Informações de pesquisas','<div class="card">🔥 #kuduro · 2.4M</div><div class="card">#luanda · 1.8M</div><div class="card">#angola · 5.1M</div>'],
-studio:['⭐ Angola Studio',`<div class="card"><p>▶️ Visualizações: <b>${meus.reduce((a,b)=>a+b,0)}</b></p><p>👥 Seguidores: <b>36</b></p><p>❤️ Gostos: <b>291</b></p></div>`],
-promover:['🔥 Promover','<div class="card"><h3>Promove o teu melhor vídeo</h3><p>▶️ 589 visualizações</p></div>'],
-empresarial:['💼 Pacote Empresarial','<div class="card"><h3>Para negócios 🇦🇴</h3><p>✔️ Conta de empresa</p><p>✔️ Botão de contacto</p></div>'],
-definicoes:['⚙️ Definições e privacidade',`<div class="card"><h3>🎨 Tema</h3><select onchange="document.body.className=this.value"><option value="">Escuro</option><option value="claro">Claro</option></select></div>
-<div class="card"><button class="acao" style="width:100%" onclick="alert('Sessão terminada')">🚪 Terminar sessão</button></div>`]};
-T.textContent=paginas[t][0];C.innerHTML=paginas[t][1]}
-function abrir(id,el){
-document.querySelectorAll('.pagina').forEach(p=>p.classList.remove('on'));
-document.getElementById('feed').style.display=id=='feed'?'block':'none';
-document.getElementById('topo').style.display=id=='feed'?'flex':'none';
-document.getElementById('barra').style.display=(id=='criar'||id=='livecam')?'none':'flex';
-if(id!='feed')document.getElementById(id).classList.add('on');
-if(el){document.querySelectorAll('.barra div').forEach(d=>d.classList.remove('on'));el.classList.add('on')}}
-function filtrar(f,el){document.querySelectorAll('.tabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');desenhar(f)}
-function pesquisar(){let q=prompt('Pesquisar');if(q)desenhar(q.toLowerCase())}
-function seguir(b){b.textContent=b.textContent=='Seguir'?'A seguir ✓':'Seguir'}
-function editarBio(){let b=prompt('Escreve a tua bio');if(b)document.getElementById('bio').textContent=b}
-desenhar();desenharModelos();atualizarRascunhos();ptab('meus',document.querySelector('.ptabs span'));
-</script></body></html>
+let vs=f=='ti'?videos:videos
