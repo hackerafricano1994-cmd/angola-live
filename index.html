@@ -240,25 +240,20 @@ let comentarios=JSON.parse(localStorage.getItem('alCom')||'{}');
 let rascunhos=JSON.parse(localStorage.getItem('alRasc')||'[]');
 let definicoes=JSON.parse(localStorage.getItem('alDef')||'{}');
 let chats=JSON.parse(localStorage.getItem('alChats')||'{}');
-let carteira=JSON.parse(localStorage.getItem('alCarteira')||'{"moedas":0,"ganhos":0,"usados":[]}');
-carteira.usados=carteira.usados||[];
+let carteira=JSON.parse(localStorage.getItem('alCarteira')||'{"moedas":0,"ganhos":0}');
 let lista=k=>Object.keys(estado).filter(u=>estado[u][k]);
 let stream=null,gravador=null,pedacos=[],modoAtual='video',duracao=60,frente=true,somAtual='som original',efeitoAtual='';
 let idiomaAtual='pt-PT',legendaAtual='',reconhecimento=null,legendasLigadas=true;
 let compraMoedas=0,compraPreco=0,metodoAtual='express',campoAtivo=null;
 const idiomas={'1':['pt-PT','🇦🇴 Português'],'2':['pt-BR','🇧🇷 Português Brasil'],'3':['en-US','🇺🇸 English'],'4':['fr-FR','🇫🇷 Français'],'5':['es-ES','🇪🇸 Español'],'6':['de-DE','🇩🇪 Deutsch']};
 const metodosLevantar={'1':'📱 Multicaixa Express','2':'🏦 Transferência IBAN Angola','3':'📲 Unitel Money','4':'💳 Visa Internacional','5':'💳 Mastercard','6':'🅿️ PayPal'};
-const giftCards={'AO100':100,'AO550':550,'AO1200':1200,'AO6500':6500};
 const LOGO_VISA='https://www.maris-glow.nl/wp-content/uploads/2025/12/Visa_MarisGlow.png';
 const metodosPagamento=[
 {id:'express',nome:'Multicaixa Express',logo:'https://play-lh.googleusercontent.com/IIHi28nZHVgo9lUZw1c4WgCul8_lhI-gyHOhzGeJSa6SOwe9uUru-6bZexYFT_D45kU8EZROnb2hSHFTUm1J=w600-h300-pc0xffffff-pd',funcao:'Paga com o número do telemóvel ligado ao banco em Angola',tipo:'telefone'},
 {id:'unitel',nome:'Unitel Money',logo:'https://trazexpress.com/assets/unitel-money-CQDl9Y5d.jpg',funcao:'Paga com saldo da conta Unitel Money',tipo:'telefone'},
 {id:'afri',nome:'Afrimoney',logo:'https://icons.kiandabet.co.ao/storage/medias/kiandabet-18774241/payment_13845_18774241_9e4c2b3253d436a46b497f84a89aa979.jpeg',funcao:'Paga com saldo da conta Afrimoney',tipo:'telefone'},
-{id:'visaao',nome:'Visa Virtual AO',logo:LOGO_VISA,funcao:'Cartão virtual de Angola para compras online',tipo:'cartao'},
 {id:'visa',nome:'VISA Internacional',logo:LOGO_VISA,funcao:'Cartão Visa de qualquer país',tipo:'cartao'},
-{id:'master',nome:'Mastercard',logo:'https://www.londontheatredirect.com/lib/static/media/payment-mastercard.27ca10d0.svg',funcao:'Cartão Mastercard de qualquer país',tipo:'cartao'},
-{id:'gift',nome:'Gift Card AO',logo:'giftcard.png',funcao:'Escreve o código do cartão presente',tipo:'gift'},
-{id:'tpa',nome:'TPA / Multicaixa',logo:'https://play-lh.googleusercontent.com/IIHi28nZHVgo9lUZw1c4WgCul8_lhI-gyHOhzGeJSa6SOwe9uUru-6bZexYFT_D45kU8EZROnb2hSHFTUm1J=w600-h300-pc0xffffff-pd',funcao:'Referência para pagar no TPA ou ATM',tipo:'referencia'}];
+{id:'master',nome:'Mastercard',logo:'https://www.londontheatredirect.com/lib/static/media/payment-mastercard.27ca10d0.svg',funcao:'Cartão Mastercard de qualquer país',tipo:'cartao'}];
 function guardarCarteira(){localStorage.setItem('alCarteira',JSON.stringify(carteira))}
 function kz(n){return n.toLocaleString('pt-PT')+' Kz'}
 function soNumeros(s){return s.replace(/\D/g,'')}
@@ -289,7 +284,7 @@ if(m.tipo=='telefone')f.innerHTML=`<div class="cartaoVisual">${logo}<div class="
 <label>Número de telemóvel</label>
 <input id="pagCampo" type="tel" inputmode="numeric" placeholder="9XX XXX XXX" onfocus="campoAtivo=this" oninput="formatarTelefone(this);$('cartaoNumero').textContent=this.value||'9•• ••• •••'">
 ${tecladoHTML()}`;
-else if(m.tipo=='cartao')f.innerHTML=`<div class="cartaoVisual">${logo}<div class="numero" id="cartaoNumero">•••• •••• •••• ••••</div>
+else f.innerHTML=`<div class="cartaoVisual">${logo}<div class="numero" id="cartaoNumero">•••• •••• •••• ••••</div>
 <div class="linha"><span id="cartaoNome">NOME NO CARTÃO</span><span id="cartaoValidade">MM/AA</span></div></div>
 <label>Número do cartão</label>
 <input id="pagCampo" type="tel" inputmode="numeric" placeholder="XXXX XXXX XXXX XXXX" onfocus="campoAtivo=this" oninput="formatarCartao(this)">
@@ -297,39 +292,21 @@ else if(m.tipo=='cartao')f.innerHTML=`<div class="cartaoVisual">${logo}<div clas
 <input id="pagNome" placeholder="Nome completo" oninput="$('cartaoNome').textContent=this.value.toUpperCase()||'NOME NO CARTÃO'">
 <div class="linha"><div style="flex:1">Validade<input id="pagValidade" type="tel" inputmode="numeric" placeholder="MM/AA" onfocus="campoAtivo=this" oninput="formatarValidade(this)"></div>
 <div style="flex:1">CVV<input id="pagCvv" type="tel" inputmode="numeric" maxlength="3" placeholder="123" onfocus="campoAtivo=this" oninput="this.value=soNumeros(this.value).slice(0,3)"></div></div>
-${tecladoHTML()}`;
-else if(m.tipo=='gift')f.innerHTML=`<div class="cartaoVisual">${logo}<div class="numero">AO••••</div><small>${m.funcao}</small></div>
-<label>Código do cartão</label><input id="pagCampo" placeholder="Ex: AO100" style="text-transform:uppercase">`;
-else f.innerHTML=`<div class="cartaoVisual">${logo}<div class="numero">Ref. 923 456 789</div><small>Paga ${kz(compraPreco)} com esta referência</small></div>
-<label>Número de telemóvel para receber a referência</label>
-<input id="pagCampo" type="tel" inputmode="numeric" placeholder="9XX XXX XXX" onfocus="campoAtivo=this" oninput="formatarTelefone(this)">
 ${tecladoHTML()}`}
 function confirmarPagamento(){
 let m=metodosPagamento.find(x=>x.id==metodoAtual);
 let valor=($('pagCampo')||{}).value||'';
-if(m.tipo=='telefone'||m.tipo=='referencia'){
+if(m.tipo=='telefone'){
 if(soNumeros(valor).length!=9||!valor.startsWith('9'))return alert('Escreve um número válido: 9XX XXX XXX')}
 if(m.tipo=='cartao'){
 if(soNumeros(valor).length!=16)return alert('O cartão tem de ter 16 números: XXXX XXXX XXXX XXXX');
 if(!$('pagNome').value.trim())return alert('Escreve o nome no cartão');
 if(soNumeros($('pagValidade').value).length!=4)return alert('Validade no formato MM/AA');
 if($('pagCvv').value.length!=3)return alert('CVV tem 3 números')}
-if(m.tipo=='gift'){
-let codigo=valor.trim().toUpperCase();
-if(!giftCards[codigo])return alert('❌ Código Gift Card inválido');
-if(carteira.usados.includes(codigo))return alert('⚠️ Este Gift Card já foi usado');
-carteira.usados.push(codigo);compraMoedas=giftCards[codigo]}
 carteira.moedas+=compraMoedas;guardarCarteira();
 $('pagSaldo').textContent=carteira.moedas;
 $('pagamento').classList.remove('on');ferramenta('carteira');
 alert('✅ Pagamento aceite com '+m.nome+'!\n+'+compraMoedas+' moedas\nSaldo automático: '+carteira.moedas+' moedas')}
-function resgatarGiftCard(){
-let codigo=$('codigoGift').value.trim().toUpperCase();
-if(!giftCards[codigo])return alert('❌ Código inválido.');
-if(carteira.usados.includes(codigo))return alert('⚠️ Este Gift Card já foi usado.');
-carteira.usados.push(codigo);carteira.moedas+=giftCards[codigo];guardarCarteira();
-ferramenta('carteira');
-alert('Gift Card AO resgatado!\n+'+giftCards[codigo]+' moedas\nSaldo: '+carteira.moedas+' moedas')}
 function promoverVideo(moedas,dias){
 if(carteira.moedas<moedas)return alert('Moedas insuficientes.\nTens '+carteira.moedas+', precisas de '+moedas+'.');
 if(confirm('Promover por '+dias+' por '+moedas+' moedas?')){
@@ -349,16 +326,13 @@ carteira.ganhos=0;guardarCarteira();ferramenta('carteira')}
 function carteiraHTML(){return `<div class="card"><p>🪙 Moedas</p><h1>${carteira.moedas}</h1>
 <p>💸 Ganhos acumulados: <b>${kz(carteira.ganhos)}</b></p><p>Mínimo para levantar: 5.000 Kz</p>
 <button class="acao" style="width:100%" onclick="levantar()">Levantar dinheiro</button></div>
-<div class="card"><h3>Resgatar Gift Card AO</h3>
-<input id="codigoGift" placeholder="Código do cartão, ex: AO100">
-<button class="acao" style="width:100%" onclick="resgatarGiftCard()">Resgatar</button></div>
 <h3>Comprar moedas</h3><div class="pacotes">
 <div onclick="comprar(100,1000)"><b>🪙 100</b>1.000 Kz</div>
 <div onclick="comprar(550,5000)"><b>🪙 550</b>5.000 Kz</div>
 <div onclick="comprar(1200,10000)"><b>🪙 1.200</b>10.000 Kz</div>
 <div onclick="comprar(6500,50000)"><b>🪙 6.500</b>50.000 Kz</div></div>
 <div class="card"><h3>Métodos aceites</h3>
-<p>🇦🇴 Angola: Multicaixa Express, Unitel Money, Afrimoney, Visa Virtual AO, Gift Card AO, TPA</p>
+<p>🇦🇴 Angola: Multicaixa Express, Unitel Money, Afrimoney</p>
 <p>🌍 Fora: Visa Internacional, Mastercard</p></div>`}
 function promoverHTML(){return `<div class="card"><h3>🔥 Promover vídeo</h3>
 <p>Saldo: 🪙 ${carteira.moedas} moedas</p><p>Mínimo: 100 moedas = 1.000 Kz</p></div>
