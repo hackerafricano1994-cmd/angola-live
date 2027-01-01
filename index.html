@@ -4,6 +4,7 @@
 <title>Angola Live</title>
 <link rel="preconnect" href="https://picsum.photos">
 <link rel="preconnect" href="https://commondatastorage.googleapis.com">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#000;color:#fff}body.claro{background:#fff;color:#111}
 .topo{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px;background:linear-gradient(#000a,transparent)}
@@ -106,6 +107,7 @@ body.claro .folha{background:#fff;color:#111}
 .authTabs .on{background:#fe2c55}
 .senhaBox{position:relative}.senhaBox span{position:absolute;right:14px;top:18px;font-size:22px;cursor:pointer}
 .codigo{font-size:28px;text-align:center;letter-spacing:8px}
+.cf-turnstile{display:flex;justify-content:center;margin:14px 0}
 </style></head><body>
 <section id="auth">
 <h1 style="text-align:center">🇦🇴 Angola Live</h1>
@@ -128,8 +130,7 @@ body.claro .folha{background:#fff;color:#111}
 <label>Senha</label><div class="senhaBox"><input id="authSenha" type="password" placeholder="••••••••">
 <span onclick="mostrarSenha()">👁️</span></div>
 <p style="text-align:right"><a href="#" onclick="esqueciSenha();return false" style="color:#25f4ee">Esqueci a senha</a></p>
-<div class="card"><label>🤖 CAPTCHA automático: quanto é <b id="captchaPergunta"></b>?</label>
-<input id="captchaResposta" type="number" inputmode="numeric" placeholder="Resposta"></div>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAAHMxvLX-4J2qZtXS" data-callback="captchaOK" data-expired-callback="captchaExpirou" data-theme="dark"></div>
 <div id="codigoBox" style="display:none" class="card">
 <label>📧 Código de confirmação enviado para o e-mail</label>
 <input id="codigoConfirmacao" class="codigo" type="tel" inputmode="numeric" maxlength="6" placeholder="------">
@@ -287,7 +288,7 @@ let lista=k=>Object.keys(estado).filter(u=>estado[u][k]);
 let stream=null,gravador=null,pedacos=[],modoAtual='video',duracao=60,frente=true,somAtual='som original',efeitoAtual='';
 let idiomaAtual='pt-PT',legendaAtual='',reconhecimento=null,legendasLigadas=true;
 let compraMoedas=0,compraPreco=0,metodoAtual='express',campoAtivo=null;
-let authModo='login',codigoAtual='',captchaValor=0,seguidores=36;
+let authModo='login',codigoAtual='',captchaToken='',seguidores=36;
 const idiomas={'1':['pt-PT','🇦🇴 Português'],'2':['pt-BR','🇧🇷 Português Brasil'],'3':['en-US','🇺🇸 English'],'4':['fr-FR','🇫🇷 Français'],'5':['es-ES','🇪🇸 Español'],'6':['de-DE','🇩🇪 Deutsch']};
 const metodosLevantar={'1':'📱 Multicaixa Express','2':'🏦 Transferência IBAN Angola','3':'📲 Unitel Money','4':'💳 Visa Internacional','5':'💳 Mastercard','6':'🅿️ PayPal'};
 const ganhosPais={AO:500,BR:2000,PT:3500,US:8000,GB:7500};
@@ -298,13 +299,13 @@ const metodosPagamento=[
 {id:'afri',nome:'Afrimoney',logo:'https://icons.kiandabet.co.ao/storage/medias/kiandabet-18774241/payment_13845_18774241_9e4c2b3253d436a46b497f84a89aa979.jpeg',funcao:'Paga com saldo da conta Afrimoney',tipo:'telefone'},
 {id:'visa',nome:'VISA Internacional',logo:LOGO_VISA,funcao:'Cartão Visa de qualquer país',tipo:'cartao'},
 {id:'master',nome:'Mastercard',logo:'https://www.londontheatredirect.com/lib/static/media/payment-mastercard.27ca10d0.svg',funcao:'Cartão Mastercard de qualquer país',tipo:'cartao'}];
-function novoCaptcha(){let a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);
-captchaValor=a+b;$('captchaPergunta').textContent=a+' + '+b}
+function captchaOK(token){captchaToken=token}
+function captchaExpirou(){captchaToken=''}
 function authTab(m){authModo=m;
 $('tabLogin').classList.toggle('on',m=='login');
 $('tabRegisto').classList.toggle('on',m=='registo');
 $('formRegisto').style.display=m=='registo'?'block':'none';
-$('btnAuth').textContent=m=='registo'?'Registrar':'Iniciar sessão';novoCaptcha()}
+$('btnAuth').textContent=m=='registo'?'Registrar':'Iniciar sessão'}
 function mostrarSenha(){let s=$('authSenha');s.type=s.type=='password'?'text':'password'}
 function mudarIdioma(l){localStorage.setItem('alIdioma',l);
 alert({pt:'Idioma: Português',en:'Language: English',fr:'Langue : Français',es:'Idioma: Español'}[l])}
@@ -325,7 +326,7 @@ function enviarAuth(){
 let email=$('authEmail').value.trim(),senha=$('authSenha').value;
 if(!email.includes('@'))return alert('E-mail inválido');
 if(senha.length<6)return alert('Senha com mínimo 6 caracteres');
-if(Number($('captchaResposta').value)!=captchaValor){novoCaptcha();return alert('🤖 CAPTCHA errado, tenta outra vez')}
+if(!captchaToken)return alert('🤖 Espera o CAPTCHA da Cloudflare confirmar que não és robô');
 if(!codigoAtual){gerarCodigo();$('btnAuth').textContent='Confirmar código';return}
 if($('codigoConfirmacao').value.trim()!=codigoAtual)return alert('❌ Código de confirmação errado');
 let dispositivo=navigator.userAgent.includes('Mobile')?'telemóvel':'computador';
@@ -343,7 +344,8 @@ function entrarNaApp(nome){$('auth').classList.remove('on');
 if(conta){$('nomeTopo').textContent=conta.nome+'⌄';$('utilizador').textContent='@'+conta.user}
 alert('✅ Bem-vindo, '+nome+'!')}
 function terminarSessao(){if(!confirm('Terminar sessão?'))return;
-localStorage.removeItem('alConta');conta=null;codigoAtual='';
+localStorage.removeItem('alConta');conta=null;codigoAtual='';captchaToken='';
+if(window.turnstile)turnstile.reset();
 $('codigoBox').style.display='none';$('auth').classList.add('on');authTab('login')}
 function podeLive(){
 if(conta&&conta.idade<18){alert('🔞 Menor de 18 anos não pode fazer LIVE.');return false}
@@ -592,6 +594,6 @@ if(el){document.querySelectorAll('.barra div').forEach(d=>d.classList.remove('on
 function filtrar(f,el){document.querySelectorAll('.tabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');desenhar(f)}
 function seguir(b){b.textContent=b.textContent=='Seguir'?'A seguir ✓':'Seguir'}
 desenhar();desenharModelos();desenharPresentes();atualizarRascunhos();buscar('');ptab('meus',document.querySelector('.ptabs span'));
-if(!conta){$('auth').classList.add('on');novoCaptcha()}
+if(!conta)$('auth').classList.add('on');
 else{$('nomeTopo').textContent=conta.nome+'⌄';$('utilizador').textContent='@'+conta.user}
 </script></body></html>
