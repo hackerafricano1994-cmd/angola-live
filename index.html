@@ -82,6 +82,12 @@ body.claro .folha{background:#fff;color:#111}
 #contagem{position:absolute;inset:0;display:none;place-items:center;font-size:110px;font-weight:bold;z-index:4}
 #legendaAoVivo{position:absolute;left:16px;right:16px;bottom:300px;text-align:center;z-index:3}
 #legendaAoVivo span{background:#000c;padding:8px 14px;border-radius:10px;font-size:20px;font-weight:bold;line-height:1.5}
+.presentes{display:flex;gap:10px;overflow:auto;padding:8px 0}
+.presentes div{background:#2a2a2c;color:#fff;border-radius:14px;padding:10px;text-align:center;cursor:pointer;min-width:74px;font-size:12px}
+.presentes span{font-size:30px;display:block}
+.pacotes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pacotes div{background:#2a2a2c;color:#fff;border-radius:14px;padding:16px;text-align:center;cursor:pointer}
+.pacotes b{font-size:20px;display:block}
 </style></head><body>
 <header class="topo" id="topo"><button class="icone" onclick="abrir('lives')">📺</button>
 <nav class="tabs"><span onclick="filtrar('comunidade',this)">Comunidade</span><span onclick="filtrar('seguir',this)">A seguir</span><span class="on" onclick="filtrar('ti',this)">Para Ti</span></nav>
@@ -136,7 +142,9 @@ body.claro .folha{background:#fff;color:#111}
 <p></p><video id="cam" autoplay playsinline muted></video><p id="liveEstado">A abrir câmara...</p>
 <button class="acao" style="width:100%" onclick="alert('Estás ao vivo!')">Começar live</button></section>
 <section class="pagina" id="lives"><h2>📺 LIVE</h2>
-<div class="card"><span class="selo">AO VIVO</span><h3>🇦🇴 Luanda ao vivo</h3><p>1.2K a assistir</p><button class="acao" onclick="alert('Entraste!')">Entrar</button></div>
+<div class="card"><span class="selo">AO VIVO</span><h3>🇦🇴 Luanda ao vivo</h3><p>1.2K a assistir</p>
+<button class="acao" onclick="alert('Entraste!')">Entrar</button>
+<h3>🎁 Enviar presente</h3><div class="presentes" id="presentes"></div></div>
 <button class="acao" style="width:100%" onclick="abrirLive()">🔴 Fazer live</button></section>
 <section class="pagina" id="amigos"><h2>👥 Amigos</h2>
 <div class="stories"><div onclick="alert('Story')"><i>🇦🇴</i>angola</div><div onclick="alert('Story')"><i>🎵</i>kuduro</div><div onclick="alert('Story')"><i>😂</i>humor</div><div onclick="$('fotoInput').click()"><i>＋</i>Teu story</div></div>
@@ -215,10 +223,70 @@ let comentarios=JSON.parse(localStorage.getItem('alCom')||'{}');
 let rascunhos=JSON.parse(localStorage.getItem('alRasc')||'[]');
 let definicoes=JSON.parse(localStorage.getItem('alDef')||'{}');
 let chats=JSON.parse(localStorage.getItem('alChats')||'{}');
+let carteira=JSON.parse(localStorage.getItem('alCarteira')||'{"moedas":0,"ganhos":0,"usados":[]}');
+carteira.usados=carteira.usados||[];
 let lista=k=>Object.keys(estado).filter(u=>estado[u][k]);
 let stream=null,gravador=null,pedacos=[],modoAtual='video',duracao=60,frente=true,somAtual='som original',efeitoAtual='';
 let idiomaAtual='pt-PT',legendaAtual='',reconhecimento=null,legendasLigadas=true;
 const idiomas={'1':['pt-PT','🇦🇴 Português'],'2':['pt-BR','🇧🇷 Português Brasil'],'3':['en-US','🇺🇸 English'],'4':['fr-FR','🇫🇷 Français'],'5':['es-ES','🇪🇸 Español'],'6':['de-DE','🇩🇪 Deutsch']};
+const metodos={'1':'📱 Multicaixa Express','2':'💳 Visa Virtual AO','3':'💳 Visa Internacional','4':'💳 Mastercard','5':'📲 Unitel Money','6':'📲 Afrimoney','7':'🏧 TPA','8':'🎁 Gift Card AO'};
+const metodosLevantar={'1':'📱 Multicaixa Express','2':'🏦 Transferência IBAN Angola','3':'📲 Unitel Money','4':'💳 Visa Internacional','5':'💳 Mastercard','6':'🅿️ PayPal'};
+const giftCards={'AO100':100,'AO550':550,'AO1200':1200,'AO6500':6500};
+function guardarCarteira(){localStorage.setItem('alCarteira',JSON.stringify(carteira))}
+function kz(n){return n.toLocaleString('pt-PT')+' Kz'}
+function resgatarGiftCard(){
+let codigo=$('codigoGift').value.trim().toUpperCase();
+if(!giftCards[codigo])return alert('❌ Código inválido.\nConfere o código do Gift Card AO.');
+if(carteira.usados.includes(codigo))return alert('⚠️ Este Gift Card já foi usado.');
+carteira.usados.push(codigo);carteira.moedas+=giftCards[codigo];guardarCarteira();
+ferramenta('carteira');
+alert('🎁 Gift Card AO resgatado!\n+'+giftCards[codigo]+' moedas\nSaldo: '+carteira.moedas+' moedas')}
+function comprar(moedas,preco){
+let m=prompt('Comprar '+moedas+' moedas por '+kz(preco)+'\nMétodo de pagamento:\n1 📱 Multicaixa Express\n2 💳 Visa Virtual AO\n3 💳 Visa Internacional\n4 💳 Mastercard\n5 📲 Unitel Money\n6 📲 Afrimoney\n7 🏧 TPA\n8 🎁 Gift Card AO','1');
+if(!metodos[m])return;
+if(m=='8'){alert('🎁 Escreve o código em Resgatar Gift Card AO, na Carteira.');return}
+if(confirm('Confirmar pagamento de '+kz(preco)+' com '+metodos[m]+'?')){
+carteira.moedas+=moedas;guardarCarteira();ferramenta('carteira');
+alert('✅ Pagamento aceite!\n+'+moedas+' moedas\nSaldo: '+carteira.moedas+' moedas')}}
+function promoverVideo(moedas,dias){
+if(carteira.moedas<moedas)return alert('Moedas insuficientes.\nTens '+carteira.moedas+', precisas de '+moedas+'.\nCompra na Carteira.');
+if(confirm('Promover por '+dias+' por '+moedas+' moedas?')){
+carteira.moedas-=moedas;guardarCarteira();ferramenta('promover');
+alert('🔥 Vídeo promovido por '+dias+'!\nSaldo: '+carteira.moedas+' moedas')}}
+function enviarPresente(nome,emoji,moedas){
+if(carteira.moedas<moedas)return alert('Moedas insuficientes. Compra na Carteira: Perfil > ☰ > Carteira');
+carteira.moedas-=moedas;carteira.ganhos+=Math.round(moedas*10*0.7);guardarCarteira();
+alert(emoji+' '+nome+' enviado!\n-'+moedas+' moedas\nSaldo: '+carteira.moedas+' moedas')}
+function levantar(){
+if(carteira.ganhos<5000)return alert('Mínimo para levantar: 5.000 Kz\nTens acumulado: '+kz(carteira.ganhos));
+let m=prompt('Levantar '+kz(carteira.ganhos)+'\nReceber por:\n1 📱 Multicaixa Express\n2 🏦 IBAN Angola\n3 📲 Unitel Money\n4 💳 Visa Internacional\n5 💳 Mastercard\n6 🅿️ PayPal','1');
+if(!metodosLevantar[m])return;
+let destino=prompt('Número / IBAN / conta de destino:');if(!destino)return;
+alert('✅ Pedido de levantamento registado!\n'+kz(carteira.ganhos)+' para '+metodosLevantar[m]+': '+destino);
+carteira.ganhos=0;guardarCarteira();ferramenta('carteira')}
+function carteiraHTML(){return `<div class="card"><p>🪙 Moedas</p><h1>${carteira.moedas}</h1>
+<p>💸 Ganhos acumulados: <b>${kz(carteira.ganhos)}</b></p><p>Mínimo para levantar: 5.000 Kz</p>
+<button class="acao" style="width:100%" onclick="levantar()">Levantar dinheiro</button></div>
+<div class="card"><h3>🎁 Resgatar Gift Card AO</h3>
+<input id="codigoGift" placeholder="Código do cartão, ex: AO100">
+<button class="acao" style="width:100%" onclick="resgatarGiftCard()">Resgatar</button></div>
+<h3>Comprar moedas</h3><div class="pacotes">
+<div onclick="comprar(100,1000)"><b>🪙 100</b>1.000 Kz</div>
+<div onclick="comprar(550,5000)"><b>🪙 550</b>5.000 Kz</div>
+<div onclick="comprar(1200,10000)"><b>🪙 1.200</b>10.000 Kz</div>
+<div onclick="comprar(6500,50000)"><b>🪙 6.500</b>50.000 Kz</div></div>
+<div class="card"><h3>Métodos aceites</h3>
+<p>🇦🇴 Angola: Multicaixa Express, Visa Virtual AO, Gift Card AO, TPA, Unitel Money, Afrimoney</p>
+<p>🌍 Fora: Visa Internacional, Mastercard</p>
+<p>Receber: Multicaixa Express, IBAN, Unitel Money, Visa Internacional, Mastercard, PayPal</p></div>`}
+function promoverHTML(){return `<div class="card"><h3>🔥 Promover vídeo</h3>
+<p>Saldo: 🪙 ${carteira.moedas} moedas</p><p>Mínimo: 100 moedas = 1.000 Kz</p></div>
+<div class="card linha"><span><b>24 horas</b><br>🪙 100 moedas</span><button class="acao" onclick="promoverVideo(100,'24 horas')">Promover</button></div>
+<div class="card linha"><span><b>3 dias</b><br>🪙 500 moedas</span><button class="acao" onclick="promoverVideo(500,'3 dias')">Promover</button></div>
+<div class="card linha"><span><b>7 dias</b><br>🪙 1.000 moedas</span><button class="acao" onclick="promoverVideo(1000,'7 dias')">Promover</button></div>`}
+function desenharPresentes(){
+let p=[['Rosa','🌹',1],['Coração','❤️',5],['Bandeira','🇦🇴',50],['Leão','🦁',500],['Avião','✈️',1000]];
+$('presentes').innerHTML=p.map(x=>`<div onclick="enviarPresente('${x[0]}','${x[1]}',${x[2]})"><span>${x[1]}</span>${x[0]}<br>🪙 ${x[2]}</div>`).join('')}
 function escolherIdioma(){let n=prompt('País / idioma das legendas:\n1 🇦🇴 Português\n2 🇧🇷 Brasil\n3 🇺🇸 English\n4 🇫🇷 Français\n5 🇪🇸 Español\n6 🇩🇪 Deutsch','1');
 if(idiomas[n]){idiomaAtual=idiomas[n][0];$('idiomaBtn').textContent=idiomas[n][1]+' · Legendas'}}
 function ouvirLegendas(){
@@ -311,7 +379,7 @@ meusVideos.unshift(url);if(stream)fecharCamera();desenhar();abrir('feed');alert(
 function agendar(){let h=prompt('Daqui a quantas horas?','2');if(h)alert('Agendado '+h+'h')}
 function verRascunhos(){alert(rascunhos.length?rascunhos.join('\n'):'Sem rascunhos.')}
 function atualizarRascunhos(){$('nRascunhos').textContent=rascunhos.length+' ›'}
-function legenda(){escolherIdioma();alert('Idioma das legendas: '+idiomaAtual+'\nGrava um vídeo a falar e elas aparecem sozinhas.')}
+function legenda(){escolherIdioma();alert('Idioma das legendas: '+idiomaAtual)}
 function trocarFoto(inp){let f=inp.files[0];if(!f)return;let el=$('minhaFoto');el.style.backgroundImage='url('+URL.createObjectURL(f)+')';el.firstChild.textContent=''}
 function guardarPerfil(){$('nomeTopo').textContent=$('eNome').value+'⌄';$('utilizador').textContent='@'+$('eUser').value;
 $('bioTexto').textContent=$('eBio').value;$('linkTexto').textContent=$('eLink').value;abrir('perfil');alert('Guardado')}
@@ -341,14 +409,14 @@ function interruptor(k,r){return `<div class="card linha"><span>${r}</span><div 
 function alternar(k,el){definicoes[k]=!definicoes[k];localStorage.setItem('alDef',JSON.stringify(definicoes));el.classList.toggle('on')}
 function ferramenta(t){$('menu').classList.remove('on');abrir('ferramenta');
 const p={
-carteira:['👛 Carteira','<div class="card"><p>Saldo</p><h1>0 Kz</h1><p>Moedas: 0</p></div>'],
+carteira:['👛 Carteira',carteiraHTML()],
 atividade:['🕐 Atividade',`<div class="card">❤️ ${lista('gosto').length} gostos</div><div class="card">🔖 ${lista('guardado').length} guardados</div>`],
 visitas:['👣 Quem viu o meu perfil','<div class="card">@kuduro.hits · hoje</div><div class="card">@humor.ao · ontem</div>'],
 offline:['☁️ Vídeos offline','<div class="vazio">Sem vídeos offline</div>'],
 qr:['🔳 Código QR','<div style="text-align:center"><img style="background:#fff;padding:14px;border-radius:18px;width:240px" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https://angola-live-tau.vercel.app"><h3>@hacker.africano7</h3></div>'],
 pesquisas:['💡 Pesquisas','<div class="card">#kuduro · 2.4M</div><div class="card">#luanda · 1.8M</div><div class="card">#angola · 5.1M</div>'],
-studio:['⭐ Angola Studio',`<div class="card"><p>Visualizações</p><div class="grafico">${[30,55,40,80,65,100,75].map(n=>`<div style="height:${n}%">${n}</div>`).join('')}</div><p>36 seguidores · 291 gostos</p></div><div class="card">Monetização: 0</div>`],
-promover:['🔥 Promover','<div class="card"><h3>Melhor vídeo</h3><p>589 visualizações</p></div>'],
+studio:['⭐ Angola Studio',`<div class="card"><p>Visualizações</p><div class="grafico">${[30,55,40,80,65,100,75].map(n=>`<div style="height:${n}%">${n}</div>`).join('')}</div><p>36 seguidores · 291 gostos</p></div><div class="card">Ganhos: ${kz(carteira.ganhos)}</div>`],
+promover:['🔥 Promover',promoverHTML()],
 empresarial:['💼 Empresarial','<div class="card"><h3>Negócios</h3><p>Loja Angola Live</p></div>'],
 definicoes:['⚙️ Definições e privacidade',
 interruptor('privada','🔒 Conta privada')+interruptor('comentarios','💬 Permitir comentários')
@@ -366,5 +434,5 @@ if(id!='feed')$(id).classList.add('on');
 if(el){document.querySelectorAll('.barra div').forEach(d=>d.classList.remove('on'));el.classList.add('on')}}
 function filtrar(f,el){document.querySelectorAll('.tabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');desenhar(f)}
 function seguir(b){b.textContent=b.textContent=='Seguir'?'A seguir ✓':'Seguir'}
-desenhar();desenharModelos();atualizarRascunhos();buscar('');ptab('meus',document.querySelector('.ptabs span'));
+desenhar();desenharModelos();desenharPresentes();atualizarRascunhos();buscar('');ptab('meus',document.querySelector('.ptabs span'));
 </script></body></html>
