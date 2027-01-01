@@ -4,73 +4,59 @@
 <title>Angola Live</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#000;color:#fff}
-body.claro{background:#fff;color:#111}body.arcoiris{background:linear-gradient(135deg,#f00,#ff0,#0f0,#06f,#f0f);color:#fff}
+body.claro{background:#fff;color:#111}body.arcoiris{background:linear-gradient(135deg,#f00,#ff0,#0f0,#06f,#f0f)}
 .topo{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px;background:linear-gradient(#000a,transparent)}
 .tabs{display:flex;gap:16px;font-weight:bold}.tabs span{opacity:.65;cursor:pointer}.tabs .on{opacity:1;border-bottom:3px solid #fff;padding-bottom:4px}
 .icone{font-size:22px;cursor:pointer;background:none;border:0;color:inherit}
+#feed{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory}
 .video{position:relative;height:100vh;scroll-snap-align:start;background:#111}
 video{width:100%;height:100%;object-fit:cover}
-#feed{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory}
 .info{position:absolute;left:14px;bottom:92px;right:86px;text-shadow:0 1px 4px #000}
 .acoes{position:absolute;right:10px;bottom:92px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
-.acoes button{background:none;border:0;color:#fff;font-size:34px;cursor:pointer;text-shadow:0 1px 4px #000}
+.acoes button{background:none;border:0;color:#fff;font-size:34px;cursor:pointer}
 .acoes small{display:block;font-size:13px;font-weight:bold}
-.avatar{width:52px;height:52px;border-radius:50%;background:#e10600;display:grid;place-items:center;font-size:24px;border:2px solid #fff;position:relative}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#fe2c55,#25f4ee);display:grid;place-items:center;font-size:24px;border:2px solid #fff;position:relative}
 .avatar b{position:absolute;bottom:-10px;background:#fe2c55;width:20px;height:20px;border-radius:50%;font-size:16px;line-height:20px}
 .barra{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#000;color:#fff;display:flex;justify-content:space-around;padding:9px 2px;border-top:1px solid #333;text-align:center;font-size:11px}
-.barra div{cursor:pointer;opacity:.75}.barra .on{opacity:1;font-weight:bold}.mais{font-size:30px;line-height:20px;background:linear-gradient(90deg,#25f4ee 50%,#fe2c55 50%);border-radius:9px;padding:3px 13px;color:#000}
-.pagina{display:none;padding:76px 16px 96px;min-height:100vh}.pagina.on{display:block}
+.barra div{cursor:pointer;opacity:.75}.barra .on{opacity:1;font-weight:bold}
+.mais{font-size:30px;line-height:20px;background:linear-gradient(90deg,#25f4ee 50%,#fe2c55 50%);border-radius:9px;padding:3px 13px;color:#000}
+.pagina{display:none;padding:70px 14px 96px;min-height:100vh}.pagina.on{display:block}
 .card{background:#1c1c1e;color:#fff;border-radius:16px;padding:16px;margin:12px 0}
 body.claro .card{background:#f1f1f1;color:#111}
-button.acao{background:#fe2c55;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:bold;cursor:pointer}
+button.acao,.acao{background:#fe2c55;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:bold;cursor:pointer}
 input,select{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px solid #555}
-.live{border:2px solid #fe2c55}.selo{background:#fe2c55;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:bold}
 .linha{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.selo{background:#fe2c55;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:bold}
+.cabeca{display:flex;justify-content:space-between;align-items:center}
+.stats{display:flex;gap:28px;margin:14px 0}.stats div{text-align:center}.stats b{font-size:19px;display:block}
+.bio{background:#2a2a2c;color:#fff;border:0;border-radius:22px;padding:9px 16px;cursor:pointer}
+.ptabs{display:flex;justify-content:space-around;border-bottom:1px solid #333;margin:18px -14px 0;padding:0 4px}
+.ptabs span{font-size:23px;padding:10px 8px;opacity:.55;cursor:pointer}
+.ptabs .on{opacity:1;border-bottom:3px solid #fff}
+.grelha{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:2px -14px 0}
+.grelha div{position:relative;aspect-ratio:3/4;background:#222}
+.grelha img{width:100%;height:100%;object-fit:cover;display:block}
+.grelha small{position:absolute;left:6px;bottom:6px;font-weight:bold;text-shadow:0 1px 4px #000}
+.vazio{text-align:center;padding:44px 10px;opacity:.8}
 </style></head><body>
 
 <header class="topo" id="topo">
 <button class="icone" onclick="abrir('lives')">📺</button>
-<nav class="tabs">
-<span onclick="filtrar('comunidade',this)">Comunidade</span>
-<span onclick="filtrar('seguir',this)">A seguir</span>
-<span class="on" onclick="filtrar('ti',this)">Para Ti</span>
-</nav>
+<nav class="tabs"><span onclick="filtrar('comunidade',this)">Comunidade</span><span onclick="filtrar('seguir',this)">A seguir</span><span class="on" onclick="filtrar('ti',this)">Para Ti</span></nav>
 <button class="icone" onclick="pesquisar()">🔍</button>
 </header>
 
 <main id="feed"></main>
 
-<section class="pagina" id="lives">
-<h2>📺 LIVE</h2><p>Diretos a acontecer agora</p>
-<div class="card live"><span class="selo">AO VIVO</span><h3>🇦🇴 Luanda ao vivo</h3><p>1.2K a assistir · Música e conversa</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
-<div class="card live"><span class="selo">AO VIVO</span><h3>⚽ Futebol de bairro</h3><p>843 a assistir · Cazenga</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
-<button class="acao" style="width:100%" onclick="alert('A tua live começa quando ligarmos o Supabase. Por agora fica preparada aqui.')">🔴 Fazer live</button>
-</section>
+<section class="pagina" id="lives"><h2>📺 LIVE</h2><p>Diretos a acontecer agora</p>
+<div class="card"><span class="selo">AO VIVO</span><h3>🇦🇴 Luanda ao vivo</h3><p>1.2K a assistir</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
+<div class="card"><span class="selo">AO VIVO</span><h3>⚽ Futebol de bairro</h3><p>843 a assistir · Cazenga</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
+<button class="acao" style="width:100%" onclick="alert('Fazer live fica ativo com o Supabase')">🔴 Fazer live</button></section>
 
 <section class="pagina" id="amigos"><h2>👥 Amigos</h2>
 <div class="card linha"><span>🇦🇴 Angola Oficial<br><small>@angola.oficial</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
 <div class="card linha"><span>🎵 Kuduro Hits<br><small>@kuduro.hits</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
-<div class="card linha"><span>😂 Humor AO<br><small>@humor.ao</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
-</section>
+<div class="card linha"><span>😂 Humor AO<br><small>@humor.ao</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div></section>
 
 <section class="pagina" id="entrada"><h2>📥 C. de entrada</h2>
-<div class="card">❤️ Angola Oficial gostou do teu vídeo</div>
-<div class="card">👤 Novo seguidor: @kuduro.hits</div>
-<div class="card">↪️ O teu vídeo foi republicado</div>
-</section>
-
-<section class="pagina" id="perfil">
-<div style="text-align:center">
-<div class="avatar" style="margin:auto;width:88px;height:88px;font-size:42px">🇦🇴</div>
-<h2 id="nome">@hackerafricano1994</h2>
-<p><b>12</b> A seguir &nbsp; <b>1.2K</b> Seguidores &nbsp; <b>999</b> Gostos</p>
-<label class="acao" style="display:inline-block">📷 Carregar foto<input type="file" accept="image/*" hidden onchange="alert('Foto escolhida!')"></label>
-</div>
-<div class="card"><h3>🔖 Guardados</h3><p id="guardados">Ainda não guardaste vídeos.</p></div>
-<div class="card"><h3>↪️ Republicados</h3><p id="republicados">Ainda não republicaste vídeos.</p></div>
-<div class="card"><h3>✏️ Editar perfil</h3><input id="novoNome" placeholder="Novo nome"><button class="acao" onclick="document.getElementById('nome').textContent='@'+document.getElementById('novoNome').value.replace('@','')">Guardar</button></div>
-<div class="card"><h3>💰 Carteira de monetização</h3><h2>0 Kz</h2><p>Saldo disponível</p></div>
-<div class="card"><h3>🔒 Segurança</h3><input type="password" id="atual" placeholder="Senha atual"><input type="password" id="nova" placeholder="Nova senha"><button class="acao" onclick="trocarSenha()">Trocar senha</button></div>
-<div class="card"><h3>🎨 Tema</h3><select onchange="document.body.className=this.value"><option value="">Escuro</option><option value="claro">Claro</option><option value="arcoiris">Arco-íris</option></select></div>
-<div class="card"><h3>👥 Conta</h3><button class="acao" onclick="alert('Conta atual: @hackerafricano1994')">Ver conta</button></div>
-<div class="card"><button class="acao" style
+<div class="card">
