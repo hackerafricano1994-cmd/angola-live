@@ -1,255 +1,76 @@
 <!DOCTYPE html>
-<html lang="pt">
-<head>
-<meta charset="UTF-8">
+<html lang="pt"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Angola.live</title>
+<title>Angola Live</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#000;color:#fff}
-body.claro{background:#f4f4f4;color:#111}
-body.arcoiris{background:linear-gradient(160deg,#300,#030,#003,#303);color:#fff}
-.topo{position:fixed;top:0;left:0;right:0;z-index:5;text-align:center;padding:14px;font-size:24px;font-weight:bold;background:linear-gradient(90deg,red,orange,yellow,green,blue,purple);color:#fff}
-.topo span{color:#000}
-.paises{position:fixed;top:58px;left:0;right:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:8px;background:rgba(0,0,0,.7)}
-.paises button{border:0;border-radius:20px;padding:8px 14px;color:#fff;font-weight:bold;white-space:nowrap}
-.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
-.video{height:100vh;scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;font-size:110px}
-.video video,.video img{width:100%;height:100%;object-fit:cover}
-.info{position:absolute;left:15px;bottom:90px;font-size:17px;color:#fff;text-shadow:1px 1px 4px #000}
-.pais{display:inline-block;padding:5px 10px;border-radius:15px;font-size:13px;font-weight:bold;margin-bottom:8px;color:#fff}
-.acoes{position:absolute;right:15px;bottom:100px;text-align:center}
-.acoes button{display:block;background:none;border:0;font-size:34px;margin:14px 0;color:#fff;text-shadow:1px 1px 4px #000}
-.acoes small{display:block;font-size:12px}
-.menu{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;align-items:center;padding:10px;z-index:5}
-.menu button{background:none;border:0;color:#fff;font-size:15px}
-.criar{background:linear-gradient(90deg,red,orange,yellow,green,blue,purple)!important;color:#000!important;font-weight:bold;padding:10px 18px;border-radius:12px}
-.ecra{display:none;position:fixed;inset:0;z-index:9;overflow-y:auto;padding:20px;background:inherit}
-.caixa{background:rgba(128,128,128,.18);border-radius:18px;padding:18px;max-width:460px;margin:25px auto}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px solid #888}
-.btn{width:100%;padding:13px;border:0;border-radius:12px;font-weight:bold;margin:6px 0;background:linear-gradient(90deg,red,orange,yellow,green,blue,purple);color:#000}
-.btn2{width:100%;padding:13px;border:0;border-radius:12px;font-weight:bold;margin:6px 0;background:#333;color:#fff}
-.opcao{width:100%;text-align:left;padding:15px;border:0;border-radius:12px;margin:6px 0;background:rgba(128,128,128,.22);color:inherit;font-size:16px}
-.avatar{width:92px;height:92px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:46px;background:#222;border:5px solid red;overflow:hidden;color:#fff}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.stats{display:flex;justify-content:space-around;text-align:center;margin:15px 0}
-.saldo{font-size:34px;font-weight:bold;text-align:center}
-</style>
-</head>
-<body>
-<div class="topo">Angola<span>.live 🌍</span></div>
-<div class="paises" id="paises"></div>
-<div class="feed" id="feed"></div>
-<div class="menu">
-<button onclick="document.getElementById('feed').scrollTop=0">🏠<br><small>Início</small></button>
-<button class="criar" onclick="document.getElementById('ficheiro').click()">+ Criar</button>
-<button onclick="abrirPerfil()">👤<br><small>Perfil</small></button>
-</div>
-<input type="file" id="ficheiro" accept="video/*,image/*" hidden>
-<input type="file" id="fotoPerfil" accept="image/*" hidden>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#000;color:#fff}
+body.claro{background:#fff;color:#111}body.arcoiris{background:linear-gradient(135deg,#f00,#ff0,#0f0,#06f,#f0f);color:#fff}
+.topo{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px;background:linear-gradient(#000a,transparent)}
+.tabs{display:flex;gap:16px;font-weight:bold}.tabs span{opacity:.65;cursor:pointer}.tabs .on{opacity:1;border-bottom:3px solid #fff;padding-bottom:4px}
+.icone{font-size:22px;cursor:pointer;background:none;border:0;color:inherit}
+.video{position:relative;height:100vh;scroll-snap-align:start;background:#111}
+video{width:100%;height:100%;object-fit:cover}
+#feed{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory}
+.info{position:absolute;left:14px;bottom:92px;right:86px;text-shadow:0 1px 4px #000}
+.acoes{position:absolute;right:10px;bottom:92px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
+.acoes button{background:none;border:0;color:#fff;font-size:34px;cursor:pointer;text-shadow:0 1px 4px #000}
+.acoes small{display:block;font-size:13px;font-weight:bold}
+.avatar{width:52px;height:52px;border-radius:50%;background:#e10600;display:grid;place-items:center;font-size:24px;border:2px solid #fff;position:relative}
+.avatar b{position:absolute;bottom:-10px;background:#fe2c55;width:20px;height:20px;border-radius:50%;font-size:16px;line-height:20px}
+.barra{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#000;color:#fff;display:flex;justify-content:space-around;padding:9px 2px;border-top:1px solid #333;text-align:center;font-size:11px}
+.barra div{cursor:pointer;opacity:.75}.barra .on{opacity:1;font-weight:bold}.mais{font-size:30px;line-height:20px;background:linear-gradient(90deg,#25f4ee 50%,#fe2c55 50%);border-radius:9px;padding:3px 13px;color:#000}
+.pagina{display:none;padding:76px 16px 96px;min-height:100vh}.pagina.on{display:block}
+.card{background:#1c1c1e;color:#fff;border-radius:16px;padding:16px;margin:12px 0}
+body.claro .card{background:#f1f1f1;color:#111}
+button.acao{background:#fe2c55;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:bold;cursor:pointer}
+input,select{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px solid #555}
+.live{border:2px solid #fe2c55}.selo{background:#fe2c55;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:bold}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:10px}
+</style></head><body>
 
-<div class="ecra" id="perfil">
-<div class="caixa">
-<button class="btn2" onclick="fechar('perfil')">← Voltar</button>
-<div class="avatar" id="avatar" onclick="document.getElementById('fotoPerfil').click()">👤</div>
-<p style="text-align:center"><small>Carrega na foto para carregar perfil 📷</small></p>
-<h2 style="text-align:center" id="nomePerfil">@andre.informatico</h2>
-<p style="text-align:center" id="paisPerfil">🇦🇴 Angola</p>
-<p style="text-align:center" id="bioPerfil">De Angola para o mundo 🌍</p>
-<div class="stats">
-<div><b id="seguindo">12</b><br><small>A seguir</small></div>
-<div><b id="seguidores">1.2K</b><br><small>Seguidores</small></div>
-<div><b id="gostosTotal">999</b><br><small>Gostos</small></div>
-</div>
-<button class="opcao" onclick="mostrar('editar')">✏️ Editar perfil</button>
-<div id="editar" style="display:none">
-<input id="nome" placeholder="Nome de utilizador">
-<textarea id="bio" placeholder="A tua bio"></textarea>
-<select id="meuPais"></select>
-<button class="btn" onclick="guardarPerfil()">Guardar perfil</button>
-</div>
-<button class="opcao" onclick="mostrar('carteira')">💰 Carteira de monetização</button>
-<div id="carteira" style="display:none">
-<p class="saldo" id="saldo">0 Kz</p>
-<p style="text-align:center">🪙 <span id="moedas">0</span> moedas</p>
-<button class="btn" onclick="ganhar()">▶️ Ver anúncio e ganhar 50 Kz</button>
-<button class="btn2" onclick="levantar()">📱 Levantar para o telemóvel</button>
-<p id="movimentos"></p>
-</div>
-<button class="opcao" onclick="mostrar('seguranca')">🔒 Segurança</button>
-<div id="seguranca" style="display:none">
-<input id="senhaAtual" type="password" placeholder="Senha atual">
-<input id="senhaNova" type="password" placeholder="Nova senha">
-<button class="btn" onclick="trocarSenha()">Trocar senha</button>
-<label><input type="checkbox" id="privada" style="width:auto"> Conta privada</label><br>
-<label><input type="checkbox" id="doisPassos" style="width:auto"> Verificação em 2 passos</label>
-<button class="btn2" onclick="guardarSeguranca()">Guardar segurança</button>
-</div>
-<button class="opcao" onclick="mostrar('tema')">🎨 Trocar tema</button>
-<div id="tema" style="display:none">
-<button class="btn2" onclick="trocarTema('')">🌙 Escuro</button>
-<button class="btn2" onclick="trocarTema('claro')">☀️ Claro</button>
-<button class="btn" onclick="trocarTema('arcoiris')">🌈 Arco-íris mundial</button>
-</div>
-<button class="opcao" onclick="mostrar('conta')">👥 Conta / outros utilizadores</button>
-<div id="conta" style="display:none">
-<input id="userLogin" placeholder="Nome de utilizador">
-<input id="senhaLogin" type="password" placeholder="Senha">
-<button class="btn" onclick="entrar()">Entrar</button>
-<button class="btn2" onclick="criarConta()">Criar conta nova</button>
-</div>
-<button class="opcao" style="color:#ff5555" onclick="terminarSessao()">🚪 Terminar sessão</button>
-</div>
-</div>
+<header class="topo" id="topo">
+<button class="icone" onclick="abrir('lives')">📺</button>
+<nav class="tabs">
+<span onclick="filtrar('comunidade',this)">Comunidade</span>
+<span onclick="filtrar('seguir',this)">A seguir</span>
+<span class="on" onclick="filtrar('ti',this)">Para Ti</span>
+</nav>
+<button class="icone" onclick="pesquisar()">🔍</button>
+</header>
 
-<script>
-const paises=[
-{nome:"Angola",bandeira:"🇦🇴",cor:"#cc092f"},
-{nome:"Moçambique",bandeira:"🇲🇿",cor:"#009a44"},
-{nome:"Brasil",bandeira:"🇧🇷",cor:"#c9a800"},
-{nome:"Portugal",bandeira:"🇵🇹",cor:"#046a38"},
-{nome:"Cabo Verde",bandeira:"🇨🇻",cor:"#003893"},
-{nome:"Nigéria",bandeira:"🇳🇬",cor:"#008751"},
-{nome:"África do Sul",bandeira:"🇿🇦",cor:"#b57f00"},
-{nome:"Mundo",bandeira:"🌍",cor:"#7b2ff7"}
-];
-let posts=[
-{user:"@andre.informatico",legenda:"Bem-vindo à Angola.live 🇦🇴",pais:0,emoji:"🔥",gostos:129},
-{user:"@luanda.memes",legenda:"Luanda não dorme 😂",pais:0,emoji:"😂",gostos:342},
-{user:"@angola.live",legenda:"De Angola para o mundo 🌍",pais:7,emoji:"🌈",gostos:999}
-];
-let filtro=-1;
-let utilizador=localStorage.getItem("sessao")||"andre.informatico";
-function lerUtilizadores(){return JSON.parse(localStorage.getItem("utilizadores")||"{}");}
-function guardarUtilizadores(u){localStorage.setItem("utilizadores",JSON.stringify(u));}
-function dados(){
-let todos=lerUtilizadores();
-if(!todos[utilizador])todos[utilizador]={senha:"1234",bio:"De Angola para o mundo 🌍",pais:0,foto:"",saldo:0,moedas:0,tema:"",privada:false,doisPassos:false,movimentos:[]};
-guardarUtilizadores(todos);return todos[utilizador];
-}
-function salvarDados(d){let t=lerUtilizadores();t[utilizador]=d;guardarUtilizadores(t);}
-function desenharPaises(){
-document.getElementById("paises").innerHTML=
-`<button style="background:linear-gradient(90deg,red,orange,yellow,green,blue,purple);color:#000" onclick="filtrar(-1)">🌈 Todos</button>`+
-paises.map((p,i)=>`<button style="background:${p.cor}" onclick="filtrar(${i})">${p.bandeira} ${p.nome}</button>`).join("");
-document.getElementById("meuPais").innerHTML=paises.map((p,i)=>`<option value="${i}">${p.bandeira} ${p.nome}</option>`).join("");
-}
-function filtrar(i){filtro=i;desenhar();}
-function desenhar(){
-const feed=document.getElementById("feed");feed.innerHTML="";
-posts.forEach((m,i)=>{
-if(filtro!=-1&&m.pais!=filtro)return;
-const p=paises[m.pais];
-feed.innerHTML+=`<div class="video" style="background:linear-gradient(160deg,${p.cor},#000 75%)">
-${m.media?`<video src="${m.media}" controls autoplay muted loop></video>`:m.emoji}
-<div class="info"><span class="pais" style="background:${p.cor}">${p.bandeira} ${p.nome}</span><br><b>${m.user}</b><br>${m.legenda}</div>
-<div class="acoes">
-<button onclick="gostar(${i},this)">🤍<small>${m.gostos}</small></button>
-<button onclick="comentar(${i})">💬<small>Comentar</small></button>
-<button onclick="partilhar()">↗️<small>Partilhar</small></button>
-</div></div>`;
-});
-}
-function gostar(i,btn){posts[i].gostos++;btn.innerHTML=`❤️<small>${posts[i].gostos}</small>`;}
-function comentar(i){const t=prompt("Escreve o teu comentário:");if(t)alert("Comentário publicado:\n"+t);}
-async function partilhar(){
-if(navigator.share)await navigator.share({title:"Angola.live",text:"Vê isto na Angola.live 🌍",url:location.href});
-else{await navigator.clipboard.writeText(location.href);alert("Link copiado!");}
-}
-function mostrar(id){const e=document.getElementById(id);e.style.display=e.style.display=="none"?"block":"none";}
-function fechar(id){document.getElementById(id).style.display="none";}
-function abrirPerfil(){atualizarPerfil();document.getElementById("perfil").style.display="block";}
-function atualizarPerfil(){
-const d=dados(),p=paises[d.pais];
-document.getElementById("nomePerfil").textContent="@"+utilizador;
-document.getElementById("paisPerfil").textContent=p.bandeira+" "+p.nome;
-document.getElementById("bioPerfil").textContent=d.bio;
-document.getElementById("avatar").style.borderColor=p.cor;
-document.getElementById("avatar").innerHTML=d.foto?`<img src="${d.foto}">`:"👤";
-document.getElementById("saldo").textContent=d.saldo+" Kz";
-document.getElementById("moedas").textContent=d.moedas;
-document.getElementById("privada").checked=d.privada;
-document.getElementById("doisPassos").checked=d.doisPassos;
-document.getElementById("movimentos").innerHTML=d.movimentos.slice(-5).join("<br>");
-document.body.className=d.tema;
-}
-function guardarPerfil(){
-const d=dados();
-const novo=document.getElementById("nome").value.trim().replace("@","");
-if(novo&&novo!=utilizador){
-let t=lerUtilizadores();
-if(t[novo])return alert("Esse nome já existe.");
-t[novo]=d;delete t[utilizador];guardarUtilizadores(t);
-utilizador=novo;localStorage.setItem("sessao",novo);
-}
-const d2=dados();
-d2.bio=document.getElementById("bio").value||d2.bio;
-d2.pais=Number(document.getElementById("meuPais").value);
-salvarDados(d2);atualizarPerfil();alert("Perfil guardado ✅");
-}
-document.getElementById("fotoPerfil").onchange=e=>{
-const f=e.target.files[0];if(!f)return;
-const r=new FileReader();
-r.onload=()=>{const d=dados();d.foto=r.result;salvarDados(d);atualizarPerfil();alert("Foto de perfil carregada 📷");};
-r.readAsDataURL(f);
-};
-function trocarSenha(){
-const d=dados();
-if(document.getElementById("senhaAtual").value!=d.senha)return alert("Senha atual errada. A senha inicial é 1234.");
-const nova=document.getElementById("senhaNova").value;
-if(nova.length<4)return alert("A nova senha precisa de pelo menos 4 caracteres.");
-d.senha=nova;salvarDados(d);alert("Senha trocada 🔒");
-}
-function guardarSeguranca(){
-const d=dados();
-d.privada=document.getElementById("privada").checked;
-d.doisPassos=document.getElementById("doisPassos").checked;
-salvarDados(d);alert("Segurança guardada 🔒");
-}
-function trocarTema(t){const d=dados();d.tema=t;salvarDados(d);document.body.className=t;}
-function ganhar(){
-const d=dados();d.saldo+=50;d.moedas+=10;
-d.movimentos.push("+50 Kz anúncio ▶️");salvarDados(d);atualizarPerfil();
-alert("Ganhaste 50 Kz e 10 moedas 💰");
-}
-function levantar(){
-const d=dados();
-if(d.saldo<500)return alert("Precisas de pelo menos 500 Kz. Tens "+d.saldo+" Kz.");
-const numero=prompt("Número de telemóvel para receber:");
-if(!numero)return;
-d.movimentos.push("-"+d.saldo+" Kz levantamento "+numero);
-d.saldo=0;salvarDados(d);atualizarPerfil();
-alert("Pedido de levantamento registado 📱");
-}
-function criarConta(){
-const u=document.getElementById("userLogin").value.trim().replace("@","");
-const s=document.getElementById("senhaLogin").value;
-if(!u||s.length<4)return alert("Mete nome e senha com 4+ caracteres.");
-let t=lerUtilizadores();
-if(t[u])return alert("Esse utilizador já existe, carrega Entrar.");
-t[u]={senha:s,bio:"Novo na Angola.live 🌍",pais:0,foto:"",saldo:0,moedas:0,tema:"",privada:false,doisPassos:false,movimentos:[]};
-guardarUtilizadores(t);utilizador=u;localStorage.setItem("sessao",u);
-atualizarPerfil();alert("Conta criada, bem-vindo @"+u+" 🌈");
-}
-function entrar(){
-const u=document.getElementById("userLogin").value.trim().replace("@","");
-const s=document.getElementById("senhaLogin").value;
-let t=lerUtilizadores();
-if(!t[u]||t[u].senha!=s)return alert("Utilizador ou senha errados.");
-utilizador=u;localStorage.setItem("sessao",u);atualizarPerfil();
-alert("Bem-vindo de volta @"+u);
-}
-function terminarSessao(){
-localStorage.removeItem("sessao");fechar("perfil");
-alert("Sessão terminada 🚪\nPara voltar: Perfil, Conta, mete o teu nome e senha.");
-}
-document.getElementById("ficheiro").onchange=e=>{
-const f=e.target.files[0];if(!f)return;
-const legenda=prompt("Legenda do teu vídeo/foto:")||"Novo post 🌈";
-posts.unshift({user:"@"+utilizador,legenda:legenda,pais:dados().pais,media:URL.createObjectURL(f),gostos:0});
-filtro=-1;desenhar();alert("Publicado no topo do feed!");
-};
-desenharPaises();desenhar();atualizarPerfil();
-</script>
-</body>
-</html>
+<main id="feed"></main>
+
+<section class="pagina" id="lives">
+<h2>📺 LIVE</h2><p>Diretos a acontecer agora</p>
+<div class="card live"><span class="selo">AO VIVO</span><h3>🇦🇴 Luanda ao vivo</h3><p>1.2K a assistir · Música e conversa</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
+<div class="card live"><span class="selo">AO VIVO</span><h3>⚽ Futebol de bairro</h3><p>843 a assistir · Cazenga</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
+<button class="acao" style="width:100%" onclick="alert('A tua live começa quando ligarmos o Supabase. Por agora fica preparada aqui.')">🔴 Fazer live</button>
+</section>
+
+<section class="pagina" id="amigos"><h2>👥 Amigos</h2>
+<div class="card linha"><span>🇦🇴 Angola Oficial<br><small>@angola.oficial</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
+<div class="card linha"><span>🎵 Kuduro Hits<br><small>@kuduro.hits</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
+<div class="card linha"><span>😂 Humor AO<br><small>@humor.ao</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
+</section>
+
+<section class="pagina" id="entrada"><h2>📥 C. de entrada</h2>
+<div class="card">❤️ Angola Oficial gostou do teu vídeo</div>
+<div class="card">👤 Novo seguidor: @kuduro.hits</div>
+<div class="card">↪️ O teu vídeo foi republicado</div>
+</section>
+
+<section class="pagina" id="perfil">
+<div style="text-align:center">
+<div class="avatar" style="margin:auto;width:88px;height:88px;font-size:42px">🇦🇴</div>
+<h2 id="nome">@hackerafricano1994</h2>
+<p><b>12</b> A seguir &nbsp; <b>1.2K</b> Seguidores &nbsp; <b>999</b> Gostos</p>
+<label class="acao" style="display:inline-block">📷 Carregar foto<input type="file" accept="image/*" hidden onchange="alert('Foto escolhida!')"></label>
+</div>
+<div class="card"><h3>🔖 Guardados</h3><p id="guardados">Ainda não guardaste vídeos.</p></div>
+<div class="card"><h3>↪️ Republicados</h3><p id="republicados">Ainda não republicaste vídeos.</p></div>
+<div class="card"><h3>✏️ Editar perfil</h3><input id="novoNome" placeholder="Novo nome"><button class="acao" onclick="document.getElementById('nome').textContent='@'+document.getElementById('novoNome').value.replace('@','')">Guardar</button></div>
+<div class="card"><h3>💰 Carteira de monetização</h3><h2>0 Kz</h2><p>Saldo disponível</p></div>
+<div class="card"><h3>🔒 Segurança</h3><input type="password" id="atual" placeholder="Senha atual"><input type="password" id="nova" placeholder="Nova senha"><button class="acao" onclick="trocarSenha()">Trocar senha</button></div>
+<div class="card"><h3>🎨 Tema</h3><select onchange="document.body.className=this.value"><option value="">Escuro</option><option value="claro">Claro</option><option value="arcoiris">Arco-íris</option></select></div>
+<div class="card"><h3>👥 Conta</h3><button class="acao" onclick="alert('Conta atual: @hackerafricano1994')">Ver conta</button></div>
+<div class="card"><button class="acao" style
