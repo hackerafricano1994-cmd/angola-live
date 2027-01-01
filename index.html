@@ -15,8 +15,8 @@ video{width:100%;height:100%;object-fit:cover}
 .acoes{position:absolute;right:10px;bottom:92px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
 .acoes button{background:none;border:0;color:#fff;font-size:34px;cursor:pointer}
 .acoes small{display:block;font-size:13px;font-weight:bold}
-.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#fe2c55,#25f4ee);display:grid;place-items:center;font-size:24px;border:2px solid #fff;position:relative}
-.avatar b{position:absolute;bottom:-10px;background:#fe2c55;width:20px;height:20px;border-radius:50%;font-size:16px;line-height:20px}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#fe2c55,#25f4ee);display:grid;place-items:center;font-size:24px;border:2px solid #fff;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.avatar b{position:absolute;bottom:-2px;background:#fe2c55;width:20px;height:20px;border-radius:50%;font-size:16px;line-height:20px}
 .barra{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#000;color:#fff;display:flex;justify-content:space-around;padding:9px 2px;border-top:1px solid #333;text-align:center;font-size:11px}
 .barra div{cursor:pointer;opacity:.75}.barra .on{opacity:1;font-weight:bold}
 .mais{font-size:30px;line-height:20px;background:linear-gradient(90deg,#25f4ee 50%,#fe2c55 50%);border-radius:9px;padding:3px 13px;color:#000}
@@ -35,144 +35,11 @@ input,select{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px 
 .ptabs .on{opacity:1;border-bottom:3px solid #fff}
 .grelha{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:2px -14px 0}
 .grelha div{position:relative;aspect-ratio:3/4;background:#222}
-.grelha img{width:100%;height:100%;object-fit:cover;display:block}
+.grelha img,.grelha video{width:100%;height:100%;object-fit:cover;display:block}
 .grelha small{position:absolute;left:6px;bottom:6px;font-weight:bold;text-shadow:0 1px 4px #000}
 .vazio{text-align:center;padding:44px 10px;opacity:.8}
-#menu{position:fixed;inset:0;z-index:20;background:#000c;display:none}
-#menu.on{display:block}
+#menu,#comentarios{position:fixed;inset:0;z-index:20;background:#000c;display:none}
+#menu.on,#comentarios.on{display:block}
 .folha{position:absolute;left:0;right:0;bottom:0;background:#1c1c1e;color:#fff;border-radius:22px 22px 0 0;padding:14px 20px 30px;max-height:88vh;overflow:auto}
 body.claro .folha{background:#fff;color:#111}
-.item{display:flex;align-items:center;gap:16px;padding:15px 2px;font-size:17px;cursor:pointer}
-.item span{font-size:24px;width:30px;text-align:center}
-.puxador{width:44px;height:5px;background:#666;border-radius:4px;margin:0 auto 12px}
-</style></head><body>
-
-<header class="topo" id="topo">
-<button class="icone" onclick="abrir('lives')">📺</button>
-<nav class="tabs"><span onclick="filtrar('comunidade',this)">Comunidade</span><span onclick="filtrar('seguir',this)">A seguir</span><span class="on" onclick="filtrar('ti',this)">Para Ti</span></nav>
-<button class="icone" onclick="pesquisar()">🔍</button>
-</header>
-
-<main id="feed"></main>
-
-<section class="pagina" id="lives"><h2>📺 LIVE</h2><p>Diretos a acontecer agora</p>
-<div class="card"><span class="selo">AO VIVO</span><h3>🇦🇴 Luanda ao vivo</h3><p>1.2K a assistir</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
-<div class="card"><span class="selo">AO VIVO</span><h3>⚽ Futebol de bairro</h3><p>843 a assistir · Cazenga</p><button class="acao" onclick="alert('Entraste na live!')">Entrar</button></div>
-<button class="acao" style="width:100%" onclick="alert('Fazer live fica ativo com o Supabase')">🔴 Fazer live</button></section>
-
-<section class="pagina" id="amigos"><h2>👥 Amigos</h2>
-<div class="card linha"><span>🇦🇴 Angola Oficial<br><small>@angola.oficial</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
-<div class="card linha"><span>🎵 Kuduro Hits<br><small>@kuduro.hits</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
-<div class="card linha"><span>😂 Humor AO<br><small>@humor.ao</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div></section>
-
-<section class="pagina" id="entrada"><h2>📥 C. de entrada</h2>
-<div class="card">❤️ Angola Oficial gostou do teu vídeo</div>
-<div class="card">👤 Novo seguidor: @kuduro.hits</div>
-<div class="card">↪️ O teu vídeo foi republicado</div></section>
-
-<section class="pagina" id="perfil" style="padding-top:18px">
-<div class="cabeca"><span style="font-size:24px">👤+</span><b style="font-size:19px">hacker africano⌄</b>
-<span style="font-size:26px;cursor:pointer" onclick="document.getElementById('menu').classList.add('on')">☰</span></div>
-<div class="linha" style="align-items:flex-start;margin-top:22px">
-<div><div class="stats"><div><b>14</b>A seguir</div><div><b>36</b>Seguidores</div><div><b>291</b>Gostos</div></div>
-<p style="margin:4px 0"><b>@hacker.africano7</b></p>
-<button class="bio" id="bio" onclick="editarBio()">+ Adicionar bio</button></div>
-<label><div class="avatar" style="width:96px;height:96px;font-size:44px">🇦🇴<b style="width:28px;height:28px;font-size:22px;line-height:28px">+</b></div>
-<input type="file" accept="image/*" hidden onchange="alert('Foto de perfil escolhida!')"></label>
-</div>
-<nav class="ptabs">
-<span class="on" onclick="ptab('meus',this)">▦</span><span onclick="ptab('privados',this)">🔒</span>
-<span onclick="ptab('republicados',this)">↪️</span><span onclick="ptab('guardados',this)">🔖</span>
-<span onclick="ptab('gostados',this)">❤️</span></nav>
-<div id="pconteudo"></div>
-</section>
-
-<section class="pagina" id="ferramenta" style="padding-top:18px">
-<button class="icone" onclick="abrir('perfil')">←</button>
-<h2 id="ftitulo"></h2><div id="fconteudo"></div>
-</section>
-
-<div id="menu" onclick="if(event.target==this)this.classList.remove('on')">
-<div class="folha"><div class="puxador"></div>
-<div class="item" onclick="ferramenta('carteira')"><span>👛</span>Carteira</div>
-<div class="item" onclick="ferramenta('atividade')"><span>🕐</span>Centro de atividade</div>
-<div class="item" onclick="ferramenta('offline')"><span>☁️</span>Vídeos offline</div>
-<div class="item" onclick="ferramenta('qr')"><span>🔳</span>O teu código QR</div>
-<div class="item" onclick="ferramenta('pesquisas')"><span>💡</span>Informações de pesquisas</div>
-<div class="item" onclick="ferramenta('studio')"><span>⭐</span>Angola Studio</div>
-<div class="item" onclick="ferramenta('promover')"><span>🔥</span>Promover</div>
-<div class="item" onclick="ferramenta('empresarial')"><span>💼</span>Pacote Empresarial</div>
-<div class="item" onclick="ferramenta('definicoes')"><span>⚙️</span>Definições e privacidade</div>
-</div></div>
-
-<nav class="barra">
-<div class="on" onclick="abrir('feed',this)">⌂<br>Início</div>
-<div onclick="abrir('amigos',this)">👥<br>Amigos</div>
-<div class="mais" onclick="alert('Publicar vídeo')">+</div>
-<div onclick="abrir('entrada',this)">💬<br>C. de entrada</div>
-<div onclick="abrir('perfil',this)">👤<br>Perfil</div>
-</nav>
-
-<script>
-const videos=[
-{u:'angola.oficial',d:'Bem-vindo ao Angola Live 🇦🇴',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',g:171,c:8,s:5,r:1,t:'ti'},
-{u:'kuduro.hits',d:'Novo som 🎵 #kuduro',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',g:342,c:21,s:18,r:7,t:'seguir'},
-{u:'humor.ao',d:'Só em Luanda 😂',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',g:980,c:64,s:90,r:33,t:'comunidade'}];
-const meus=[11,100,76,92,589,204,37,450,128];
-let estado=JSON.parse(localStorage.getItem('al3')||'{}');
-function lista(k){return Object.keys(estado).filter(u=>estado[u][k])}
-function desenhar(f='ti'){
-document.getElementById('feed').innerHTML=videos.filter(x=>f=='ti'||x.t==f).map(x=>{
-let e=estado[x.u]||{};
-return `<article class="video"><video src="${x.v}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>
-<div class="info"><h3>@${x.u}</h3><p>${x.d}</p><p>🎵 som original</p></div>
-<div class="acoes"><div class="avatar">🇦🇴<b onclick="this.remove()">+</b></div>
-<button onclick="marcar('${x.u}','gosto')">${e.gosto?'❤️':'🤍'}<small>${x.g+(e.gosto?1:0)}</small></button>
-<button onclick="alert('Comentários com contas do público')">💬<small>${x.c}</small></button>
-<button onclick="marcar('${x.u}','guardado')">${e.guardado?'🔖':'🏷️'}<small>${x.s+(e.guardado?1:0)}</small></button>
-<button onclick="marcar('${x.u}','republicado')">↪️<small>${x.r+(e.republicado?1:0)}</small></button>
-</div></article>`}).join('')||'<p style="padding:100px 20px">Sem vídeos aqui ainda.</p>'}
-function marcar(u,k){estado[u]=estado[u]||{};estado[u][k]=!estado[u][k];
-localStorage.setItem('al3',JSON.stringify(estado));desenhar();
-if(k!='gosto')alert(estado[u][k]?'Feito ✅ Vê no teu Perfil':'Removido')}
-function ptab(t,el){
-document.querySelectorAll('.ptabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');
-let c=document.getElementById('pconteudo');
-if(t=='meus')c.innerHTML='<div class="grelha">'+meus.map((n,i)=>`<div><img src="https://picsum.photos/seed/angola${i}/300/400"><small>▶ ${n}</small></div>`).join('')+'</div>';
-else if(t=='privados')c.innerHTML='<div class="vazio">🔒<h3>Vídeos privados</h3><p>Só tu vês estes vídeos.</p></div>';
-else{let l=lista(t=='guardados'?'guardado':t=='republicados'?'republicado':'gosto');
-c.innerHTML=l.length?'<div class="grelha">'+l.map(u=>`<div><img src="https://picsum.photos/seed/${u}/300/400"><small>@${u}</small></div>`).join('')+'</div>'
-:'<div class="vazio"><h3>Ainda está vazio</h3></div>'}}
-function ferramenta(t){
-document.getElementById('menu').classList.remove('on');abrir('ferramenta');
-let T=document.getElementById('ftitulo'),C=document.getElementById('fconteudo');
-const paginas={
-carteira:['👛 Carteira','<div class="card"><p>Saldo</p><h1>0 Kz</h1><p>Moedas: 0 🪙</p></div><button class="acao" style="width:100%" onclick="alert(\'Levantamentos com o Supabase\')">Levantar dinheiro</button>'],
-atividade:['🕐 Centro de atividade',`<div class="card">❤️ Gostaste de ${lista('gosto').length} vídeos</div><div class="card">🔖 Guardaste ${lista('guardado').length} vídeos</div><div class="card">↪️ Republicaste ${lista('republicado').length} vídeos</div><div class="card">▶️ Os teus vídeos: ${meus.reduce((a,b)=>a+b,0)} visualizações</div>`],
-offline:['☁️ Vídeos offline',lista('guardado').length?lista('guardado').map(u=>`<div class="card">⬇️ Vídeo de @${u}<br><small>Guardado para ver sem net</small></div>`).join(''):'<div class="vazio">☁️<h3>Sem vídeos offline</h3><p>Guarda um vídeo com 🔖 e ele aparece aqui.</p></div>'],
-qr:['🔳 O teu código QR','<div style="text-align:center"><img style="background:#fff;padding:14px;border-radius:18px;width:240px" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https://angola-live-tau.vercel.app"><h3>@hacker.africano7</h3><p>Mostra este código para te seguirem no Angola Live</p></div>'],
-pesquisas:['💡 Informações de pesquisas','<div class="card">🔥 Em alta em Angola</div><div class="card">#kuduro · 2.4M</div><div class="card">#luanda · 1.8M</div><div class="card">#angola · 5.1M</div><div class="card">#humor · 940K</div>'],
-studio:['⭐ Angola Studio',`<div class="card"><h3>Últimos 7 dias</h3><p>▶️ Visualizações: <b>${meus.reduce((a,b)=>a+b,0)}</b></p><p>👥 Seguidores: <b>36</b></p><p>❤️ Gostos: <b>291</b></p></div><div class="card">🏆 Vídeo mais visto: <b>589</b> visualizações</div>`],
-promover:['🔥 Promover','<div class="card"><h3>Promove o teu melhor vídeo</h3><p>▶️ 589 visualizações</p><p>Chega a mais pessoas em Angola.</p></div><button class="acao" style="width:100%" onclick="alert(\'Promoção ativa com pagamentos reais depois do Supabase\')">Promover agora</button>'],
-empresarial:['💼 Pacote Empresarial','<div class="card"><h3>Para negócios 🇦🇴</h3><p>✔️ Conta de empresa</p><p>✔️ Botão de contacto</p><p>✔️ Estatísticas de clientes</p></div><button class="acao" style="width:100%" onclick="alert(\'Pedido registado!\')">Ativar Pacote Empresarial</button>'],
-definicoes:['⚙️ Definições e privacidade',`<div class="card"><h3>✏️ Editar perfil</h3><input placeholder="Novo nome"><button class="acao" onclick="alert('Guardado')">Guardar</button></div>
-<div class="card"><h3>🔒 Segurança</h3><input type="password" id="atual" placeholder="Senha atual"><input type="password" id="nova" placeholder="Nova senha"><button class="acao" onclick="trocarSenha()">Trocar senha</button></div>
-<div class="card"><h3>🎨 Tema</h3><select onchange="document.body.className=this.value"><option value="">Escuro</option><option value="claro">Claro</option><option value="arcoiris">Arco-íris</option></select></div>
-<div class="card linha"><span>👥 Conta privada</span><input type="checkbox" style="width:auto"></div>
-<div class="card"><button class="acao" style="width:100%" onclick="alert('Sessão terminada')">🚪 Terminar sessão</button></div>`]};
-T.textContent=paginas[t][0];C.innerHTML=paginas[t][1]}
-function abrir(id,el){
-document.querySelectorAll('.pagina').forEach(p=>p.classList.remove('on'));
-document.getElementById('feed').style.display=id=='feed'?'block':'none';
-document.getElementById('topo').style.display=id=='feed'?'flex':'none';
-if(id!='feed')document.getElementById(id).classList.add('on');
-if(el){document.querySelectorAll('.barra div').forEach(d=>d.classList.remove('on'));el.classList.add('on')}}
-function filtrar(f,el){document.querySelectorAll('.tabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');desenhar(f)}
-function pesquisar(){let q=prompt('Pesquisar');if(q)alert('Resultados para: '+q)}
-function seguir(b){b.textContent=b.textContent=='Seguir'?'A seguir ✓':'Seguir'}
-function editarBio(){let b=prompt('Escreve a tua bio');if(b)document.getElementById('bio').textContent=b}
-function trocarSenha(){let s=localStorage.getItem('senha')||'1234';
-if(document.getElementById('atual').value!=s)return alert('Senha atual errada');
-localStorage.setItem('senha',document.getElementById('nova').value);alert('Senha trocada ✅')}
-desenhar();ptab('meus',document.querySelector('.ptabs span'));
-</script></body></html>
+.item{display:flex;align-items:center;gap:16px;padding:15px 2px;font-size:17px
