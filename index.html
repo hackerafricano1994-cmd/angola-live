@@ -108,6 +108,8 @@ body.claro .folha{background:#fff;color:#111}
 .senhaBox{position:relative}.senhaBox span{position:absolute;right:14px;top:18px;font-size:22px;cursor:pointer}
 .codigo{font-size:28px;text-align:center;letter-spacing:8px}
 .cf-turnstile{display:flex;justify-content:center;margin:14px 0}
+.forca{height:8px;background:#333;border-radius:4px;overflow:hidden}
+.forca div{height:100%;width:0;background:#fe2c55}
 </style></head><body>
 <section id="auth">
 <h1 style="text-align:center">🇦🇴 Angola Live</h1>
@@ -127,8 +129,9 @@ body.claro .folha{background:#fff;color:#111}
 <option value="US">🇺🇸 EUA · 8.000 Kz / 2.000 views</option>
 <option value="GB">🇬🇧 Reino Unido · 7.500 Kz / 2.000 views</option></select></div>
 <label>E-mail</label><input id="authEmail" type="email" placeholder="nome@email.com">
-<label>Senha</label><div class="senhaBox"><input id="authSenha" type="password" placeholder="••••••••">
+<label>Senha</label><div class="senhaBox"><input id="authSenha" type="password" placeholder="••••••••" oninput="forcaSenha(this.value)">
 <span onclick="mostrarSenha()">👁️</span></div>
+<div class="forca"><div id="forcaBarra"></div></div><small id="forcaTexto"></small>
 <p style="text-align:right"><a href="#" onclick="esqueciSenha();return false" style="color:#25f4ee">Esqueci a senha</a></p>
 <div class="cf-turnstile" data-sitekey="0x4AAAAAAHMxvLX-4J2qZtXS" data-callback="captchaOK" data-expired-callback="captchaExpirou" data-theme="dark"></div>
 <div id="codigoBox" style="display:none" class="card">
@@ -136,6 +139,7 @@ body.claro .folha{background:#fff;color:#111}
 <input id="codigoConfirmacao" class="codigo" type="tel" inputmode="numeric" maxlength="6" placeholder="------">
 <button class="cinza" style="width:100%" id="btnReenviar" onclick="reenviarCodigo()">Reenviar código por e-mail</button></div>
 <button class="acao" style="width:100%;padding:16px" id="btnAuth" onclick="enviarAuth()">Iniciar sessão</button>
+<button class="cinza" style="width:100%;padding:16px;margin-top:10px" onclick="loginPasskey()">🔑 Entrar com chave de acesso</button>
 <p style="text-align:center;opacity:.7">Opções de login: e-mail, Google, Facebook</p>
 <div class="linha"><button class="cinza" style="flex:1" onclick="loginSocial('Google')">G Google</button>
 <button class="cinza" style="flex:1" onclick="loginSocial('Facebook')">f Facebook</button></div>
@@ -209,7 +213,8 @@ body.claro .folha{background:#fff;color:#111}
 <h3>Atividade</h3><div class="card">❤️ Angola Oficial gostou do teu vídeo</div>
 <div class="card">👤 Novo seguidor: @kuduro.hits</div><div class="card">↪️ Vídeo republicado</div></section>
 <section class="pagina" id="chat" style="padding-top:16px">
-<div class="cabeca"><span onclick="abrir('entrada')" style="font-size:24px;cursor:pointer">←</span><b id="chatNome"></b><span>📞</span></div>
+<div class="cabeca"><span onclick="abrir('entrada')" style="font-size:24px;cursor:pointer">←</span><b id="chatNome"></b>
+<span onclick="opcoesUtilizador(chatAtual)" style="cursor:pointer">⋯</span></div>
 <div id="mensagens" style="min-height:55vh;padding-top:14px"></div>
 <div class="linha"><input id="msgTexto" placeholder="Mensagem..." style="flex:1"><button class="acao" onclick="enviarMsg()">Enviar</button></div></section>
 <section class="pagina" id="perfil" style="padding-top:18px">
@@ -234,6 +239,7 @@ Bio<input id="eBio" placeholder="Conta quem és...">Link<input id="eLink" placeh
 <input type="file" id="videoInput" accept="video/*" hidden onchange="publicar(this)">
 <input type="file" id="fotoInput" accept="image/*" hidden onchange="if(this.files[0])alert('Foto: '+this.files[0].name)">
 <div id="menu" class="fundo" onclick="if(event.target==this)this.classList.remove('on')"><div class="folha"><div class="puxador"></div>
+<div class="item" onclick="ferramenta('seguranca')"><span>🛡️</span>Centro de Segurança</div>
 <div class="item" onclick="ferramenta('carteira')"><span>👛</span>Carteira</div>
 <div class="item" onclick="ferramenta('atividade')"><span>🕐</span>Centro de atividade</div>
 <div class="item" onclick="ferramenta('visitas')"><span>👣</span>Quem viu o meu perfil</div>
@@ -262,7 +268,7 @@ Bio<input id="eBio" placeholder="Conta quem és...">Link<input id="eLink" placeh
 <div onclick="fecharP();alert('Stitch');abrirCamera()"><span>✂️</span>Stitch</div>
 <div onclick="alert('Guardado')"><span>🔖</span>Guardar</div>
 <div onclick="naoInteressa()"><span>🚫</span>Não interessa</div>
-<div onclick="fecharP();alert('Denúncia enviada')"><span>⚠️</span>Denunciar</div>
+<div onclick="fecharP();denunciar(atual)"><span>⚠️</span>Denunciar</div>
 </div></div></div>
 <nav class="barra" id="barra">
 <div class="on" onclick="abrir('feed',this)">⌂<br>Início</div>
@@ -272,6 +278,7 @@ Bio<input id="eBio" placeholder="Conta quem és...">Link<input id="eLink" placeh
 <div onclick="abrir('perfil',this)">👤<br>Perfil</div></nav>
 <script>
 let $=id=>document.getElementById(id);
+let esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let videos=[
 {u:'angola.oficial',d:'Bem-vindo #angola',som:'som original',leg:'Bem-vindo ao Angola Live',idioma:'pt',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',g:171,c:8,s:5,r:1,t:'ti'},
 {u:'kuduro.hits',d:'Novo som #kuduro',som:'Kuduro Pesado',leg:'Este é o novo som de kuduro',idioma:'pt',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',g:342,c:21,s:18,r:7,t:'seguir'},
@@ -284,11 +291,12 @@ let definicoes=JSON.parse(localStorage.getItem('alDef')||'{}');
 let chats=JSON.parse(localStorage.getItem('alChats')||'{}');
 let carteira=JSON.parse(localStorage.getItem('alCarteira')||'{"moedas":0,"ganhos":0}');
 let conta=JSON.parse(localStorage.getItem('alConta')||'null');
+let bloqueados=JSON.parse(localStorage.getItem('alBloqueados')||'[]');
 let lista=k=>Object.keys(estado).filter(u=>estado[u][k]);
 let stream=null,gravador=null,pedacos=[],modoAtual='video',duracao=60,frente=true,somAtual='som original',efeitoAtual='';
 let idiomaAtual='pt-PT',legendaAtual='',reconhecimento=null,legendasLigadas=true;
 let compraMoedas=0,compraPreco=0,metodoAtual='express',campoAtivo=null;
-let authModo='login',codigoAtual='',captchaToken='',seguidores=36;
+let authModo='login',codigoAtual='',captchaToken='',seguidores=36,ultimoEnvio=0,segredoTemp='';
 const idiomas={'1':['pt-PT','🇦🇴 Português'],'2':['pt-BR','🇧🇷 Português Brasil'],'3':['en-US','🇺🇸 English'],'4':['fr-FR','🇫🇷 Français'],'5':['es-ES','🇪🇸 Español'],'6':['de-DE','🇩🇪 Deutsch']};
 const metodosLevantar={'1':'📱 Multicaixa Express','2':'🏦 Transferência IBAN Angola','3':'📲 Unitel Money','4':'💳 Visa Internacional','5':'💳 Mastercard','6':'🅿️ PayPal'};
 const ganhosPais={AO:500,BR:2000,PT:3500,US:8000,GB:7500};
@@ -299,6 +307,122 @@ const metodosPagamento=[
 {id:'afri',nome:'Afrimoney',logo:'https://icons.kiandabet.co.ao/storage/medias/kiandabet-18774241/payment_13845_18774241_9e4c2b3253d436a46b497f84a89aa979.jpeg',funcao:'Paga com saldo da conta Afrimoney',tipo:'telefone'},
 {id:'visa',nome:'VISA Internacional',logo:LOGO_VISA,funcao:'Cartão Visa de qualquer país',tipo:'cartao'},
 {id:'master',nome:'Mastercard',logo:'https://www.londontheatredirect.com/lib/static/media/payment-mastercard.27ca10d0.svg',funcao:'Cartão Mastercard de qualquer país',tipo:'cartao'}];
+function antiBurla(t){let x=t.toLowerCase();
+let padroes=['manda o código','envia o código','código de confirmação','a tua senha','tua password',
+'ganha dinheiro fácil','dinheiro grátis','paga fora','transferência urgente','multicaixa bloqueado',
+'conta bloqueada clica','verifica a tua conta aqui','prémio ganhaste','investimento garantido'];
+if(padroes.some(p=>x.includes(p))){
+alert('🚨 BLOQUEADO por segurança!\nIsto parece burla. Nunca partilhes códigos nem senhas.\nA Angola Live nunca pede isso.');return false}
+if(/(https?:\/\/|www\.)/.test(x)&&!confirm('🔗 Link externo detetado.\nPode ser burla. Abrir/enviar na mesma?'))return false;
+return true}
+function antiSpam(){let agora=Date.now();
+if(agora-ultimoEnvio<2000){alert('⏱️ Calma, espera 2 segundos (anti-spam)');return false}
+ultimoEnvio=agora;return true}
+function denunciar(u){let m=prompt('Denunciar @'+u+':\n1 Burla\n2 Conta falsa\n3 Assédio\n4 Spam','1');
+if(m)alert('⚠️ Denúncia registada. Vamos analisar @'+u)}
+function opcoesUtilizador(u){let n=prompt('@'+u+'\n1 Denunciar\n2 Bloquear','1');
+if(n=='1')denunciar(u);
+if(n=='2'&&confirm('Bloquear @'+u+'?')){bloqueados.push(u);
+localStorage.setItem('alBloqueados',JSON.stringify(bloqueados));
+videos=videos.filter(v=>v.u!=u);desenhar();abrir('entrada');alert('🚫 @'+u+' bloqueado')}}
+function forcaSenha(s){let p=0;
+if(s.length>=8)p++;if(/[A-Z]/.test(s))p++;if(/[0-9]/.test(s))p++;if(/[^A-Za-z0-9]/.test(s))p++;
+$('forcaBarra').style.width=(p*25)+'%';
+$('forcaBarra').style.background=['#fe2c55','#fe2c55','#ffb020','#25c05e','#25c05e'][p];
+$('forcaTexto').textContent=s?['Muito fraca','Fraca','Média','Forte','Muito forte 💪'][p]:'';return p}
+const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function bytesParaB32(bytes){let bits=0,valor=0,saida='';
+for(let b of bytes){valor=(valor<<8)|b;bits+=8;
+while(bits>=5){saida+=B32[(valor>>>(bits-5))&31];bits-=5}}
+if(bits>0)saida+=B32[(valor<<(5-bits))&31];return saida}
+function b32ParaBytes(s){let bits=0,valor=0,saida=[];
+for(let c of s.replace(/=+$/,'')){valor=(valor<<5)|B32.indexOf(c);bits+=5;
+if(bits>=8){saida.push((valor>>>(bits-8))&255);bits-=8}}
+return new Uint8Array(saida)}
+async function codigoTOTP(segredo,desvio=0){
+let contador=Math.floor(Date.now()/30000)+desvio;
+let msg=new DataView(new ArrayBuffer(8));msg.setUint32(4,contador);
+let chave=await crypto.subtle.importKey('raw',b32ParaBytes(segredo),{name:'HMAC',hash:'SHA-1'},false,['sign']);
+let assinatura=new Uint8Array(await crypto.subtle.sign('HMAC',chave,msg.buffer));
+let o=assinatura[19]&15;
+let numero=((assinatura[o]&127)<<24)|(assinatura[o+1]<<16)|(assinatura[o+2]<<8)|assinatura[o+3];
+return String(numero%1000000).padStart(6,'0')}
+async function totpValido(segredo,codigo){
+for(let d of[-1,0,1])if(await codigoTOTP(segredo,d)==codigo)return true;return false}
+function ativar2FA(){
+let bytes=new Uint8Array(20);crypto.getRandomValues(bytes);
+segredoTemp=bytesParaB32(bytes);
+let contaNome=conta?conta.email:'utilizador@angolalive';
+let uri='otpauth://totp/AngolaLive:'+encodeURIComponent(contaNome)+'?secret='+segredoTemp+'&issuer=AngolaLive';
+$('fconteudo').innerHTML=`<div class="card" style="text-align:center">
+<h3>🔐 Verificação de dois fatores</h3>
+<p>1. Abre o <b>Google Authenticator</b> (ou Authy)</p>
+<p>2. Lê este QR:</p>
+<img style="background:#fff;padding:12px;border-radius:16px;width:220px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(uri)}">
+<p>Ou escreve a chave manualmente:<br><b style="word-break:break-all">${segredoTemp}</b></p>
+<p>3. Escreve o código de 6 números da app:</p>
+<input id="codigo2fa" class="codigo" type="tel" inputmode="numeric" maxlength="6" placeholder="------">
+<button class="acao" style="width:100%;padding:14px" onclick="confirmar2FA()">Confirmar e ativar</button></div>`}
+async function confirmar2FA(){
+let codigo=$('codigo2fa').value.trim();
+if(await totpValido(segredoTemp,codigo)){
+definicoes.segredo2fa=segredoTemp;definicoes.doispassos=true;
+localStorage.setItem('alDef',JSON.stringify(definicoes));
+alert('✅ Dois fatores ATIVADO!\nNo próximo login pedimos o código da app.');
+ferramenta('seguranca')}
+else alert('❌ Código errado. Confirma a hora do telemóvel e tenta outra vez.')}
+function desativar2FA(){if(!confirm('Desativar dois fatores? A conta fica menos segura.'))return;
+delete definicoes.segredo2fa;definicoes.doispassos=false;
+localStorage.setItem('alDef',JSON.stringify(definicoes));ferramenta('seguranca')}
+function b64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function deB64url(s){s=s.replace(/-/g,'+').replace(/_/g,'/');
+return Uint8Array.from(atob(s+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))}
+async function ativarPasskey(){
+if(!window.PublicKeyCredential)return alert('Este telemóvel/navegador não suporta chave de acesso.');
+try{
+let desafio=new Uint8Array(32);crypto.getRandomValues(desafio);
+let idUtilizador=new TextEncoder().encode(conta?conta.email:'utilizador@angolalive');
+let credencial=await navigator.credentials.create({publicKey:{
+challenge:desafio,rp:{name:'Angola Live',id:location.hostname},
+user:{id:idUtilizador,name:conta?conta.email:'utilizador',displayName:conta?conta.nome:'Utilizador'},
+pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
+timeout:60000}});
+definicoes.passkeyId=b64url(credencial.rawId);
+localStorage.setItem('alDef',JSON.stringify(definicoes));
+alert('🔑 Chave de acesso ATIVADA!\nAgora entras com impressão digital ou PIN.');
+ferramenta('seguranca')}
+catch(e){alert('Não foi possível criar a chave de acesso.\n'+e.message)}}
+async function loginPasskey(){
+if(!definicoes.passkeyId)return alert('🔑 Ainda não tens chave de acesso.\nAtiva em Perfil > Centro de Segurança.');
+try{
+let desafio=new Uint8Array(32);crypto.getRandomValues(desafio);
+await navigator.credentials.get({publicKey:{challenge:desafio,rpId:location.hostname,
+allowCredentials:[{type:'public-key',id:deB64url(definicoes.passkeyId)}],
+userVerification:'required',timeout:60000}});
+conta=conta||{nome:'hacker africano',user:'hacker.africano7',pais:'AO',idade:18};
+localStorage.setItem('alConta',JSON.stringify(conta));entrarNaApp(conta.nome)}
+catch(e){alert('Chave de acesso não confirmada.\n'+e.message)}}
+function segurancaHTML(){let pontos=20;
+if(conta)pontos+=20;if(definicoes.segredo2fa)pontos+=30;if(definicoes.passkeyId)pontos+=30;
+return `<div class="card"><h3>🛡️ Pontuação de segurança: ${pontos}/100</h3>
+<p>✅ CAPTCHA Cloudflare no login</p><p>✅ Anti-burla, anti-spam, anti-hacker (XSS)</p>
+<p>📱 Dispositivo atual: ${localStorage.getItem('alDispositivo')||'este'}</p>
+<p>🚫 Bloqueados: ${bloqueados.length?bloqueados.map(u=>'@'+esc(u)).join(', '):'nenhum'}</p></div>
+<div class="card"><h3>🔐 Verificação de dois fatores</h3>
+<p>${definicoes.segredo2fa?'✅ Ativada. Pedimos o código da app no login.':'❌ Desativada. Mesmo com a tua senha, um hacker entra.'}</p>
+${definicoes.segredo2fa
+?'<button class="cinza" style="width:100%" onclick="desativar2FA()">Desativar dois fatores</button>'
+:'<button class="acao" style="width:100%;padding:14px" onclick="ativar2FA()">Ativar dois fatores</button>'}</div>
+<div class="card"><h3>🔑 Chave de acesso</h3>
+<p>${definicoes.passkeyId?'✅ Ativada neste dispositivo. Entras com impressão digital ou PIN.':'❌ Desativada. Entra sem senha, com impressão digital ou PIN.'}</p>
+<button class="acao" style="width:100%;padding:14px" onclick="ativarPasskey()">${definicoes.passkeyId?'Criar nova chave de acesso':'Ativar chave de acesso'}</button></div>
+<div class="card"><h3>⚠️ Regras anti-burla</h3>
+<p>• Nunca partilhes código de confirmação nem senha</p>
+<p>• A Angola Live nunca pede pagamento por mensagem</p>
+<p>• Desconfia de prémios e dinheiro fácil</p>
+<p>• Paga só dentro da Carteira oficial</p></div>
+<button class="acao" style="width:100%" onclick="terminarSessao()">Terminar sessão em todos os dispositivos</button>`}
 function captchaOK(token){captchaToken=token}
 function captchaExpirou(){captchaToken=''}
 function authTab(m){authModo=m;
@@ -314,7 +438,7 @@ let i=h.getFullYear()-n.getFullYear();
 if(h<new Date(h.getFullYear(),n.getMonth(),n.getDate()))i--;return i}
 function gerarCodigo(){codigoAtual=String(Math.floor(100000+Math.random()*900000));
 $('codigoBox').style.display='block';
-alert('📧 Código de confirmação enviado para '+$('authEmail').value+'\n\nCódigo de teste: '+codigoAtual)}
+alert('📧 Código de confirmação enviado para '+$('authEmail').value+'\n\nCódigo de teste: '+codigoAtual+'\n\n🚨 Nunca partilhes este código com ninguém!')}
 function reenviarCodigo(){if(!$('authEmail').value.includes('@'))return alert('Escreve o e-mail primeiro');
 gerarCodigo();let s=30,b=$('btnReenviar');b.disabled=true;
 let i=setInterval(()=>{b.textContent='Reenviar em '+s+'s';s--;
@@ -322,13 +446,27 @@ if(s<0){clearInterval(i);b.disabled=false;b.textContent='Reenviar código por e-
 function esqueciSenha(){if(!$('authEmail').value.includes('@'))return alert('Escreve o teu e-mail primeiro');
 gerarCodigo();alert('Usa o código para criar nova senha.')}
 function loginSocial(nome){alert('Login com '+nome);entrarNaApp(nome)}
-function enviarAuth(){
+async function enviarAuth(){
+let bloqueio=Number(localStorage.getItem('alBloqueioAte')||0);
+if(Date.now()<bloqueio)return alert('🚫 Muitas tentativas. Espera '+Math.ceil((bloqueio-Date.now())/1000)+' segundos.');
 let email=$('authEmail').value.trim(),senha=$('authSenha').value;
 if(!email.includes('@'))return alert('E-mail inválido');
+if(authModo=='registo'&&forcaSenha(senha)<3)
+return alert('🔐 Senha fraca. Usa 8+ caracteres com maiúscula, número e símbolo. Ex: Angola2027!');
 if(senha.length<6)return alert('Senha com mínimo 6 caracteres');
 if(!captchaToken)return alert('🤖 Espera o CAPTCHA da Cloudflare confirmar que não és robô');
 if(!codigoAtual){gerarCodigo();$('btnAuth').textContent='Confirmar código';return}
-if($('codigoConfirmacao').value.trim()!=codigoAtual)return alert('❌ Código de confirmação errado');
+if($('codigoConfirmacao').value.trim()!=codigoAtual){
+let t=Number(localStorage.getItem('alTentativas')||0)+1;
+localStorage.setItem('alTentativas',t);
+if(t>=5){localStorage.setItem('alBloqueioAte',Date.now()+5*60*1000);localStorage.setItem('alTentativas',0);
+return alert('🚫 5 códigos errados. Login bloqueado por 5 minutos.')}
+return alert('❌ Código errado. Tentativa '+t+' de 5.')}
+localStorage.setItem('alTentativas',0);
+if(definicoes.segredo2fa){
+let codigo=prompt('🔐 Verificação de dois fatores\nEscreve o código de 6 números do Google Authenticator:');
+if(!codigo||!(await totpValido(definicoes.segredo2fa,codigo.trim())))
+return alert('❌ Código de dois fatores errado. Acesso negado.')}
 let dispositivo=navigator.userAgent.includes('Mobile')?'telemóvel':'computador';
 let ultimo=localStorage.getItem('alDispositivo');
 if(ultimo&&ultimo!=dispositivo&&!confirm('⚠️ Esta conta iniciou sessão noutro dispositivo ('+ultimo+').\nFoste tu? Continuar neste '+dispositivo+'?'))return;
@@ -452,7 +590,7 @@ reconhecimento.continuous=true;reconhecimento.interimResults=true;
 reconhecimento.onresult=e=>{let texto='';
 for(let r of e.results)texto+=r[0].transcript+' ';
 legendaAtual=texto.trim();
-$('legendaAoVivo').innerHTML='<span>'+legendaAtual+'</span>'};
+$('legendaAoVivo').innerHTML='<span>'+esc(legendaAtual)+'</span>'};
 reconhecimento.onerror=()=>{};
 try{reconhecimento.start()}catch(e){}}
 function pararLegendas(){if(reconhecimento){try{reconhecimento.stop()}catch(e){}reconhecimento=null}}
@@ -482,7 +620,7 @@ function modo(el,d){document.querySelectorAll('.modos span').forEach(s=>s.classL
 modoAtual='video';duracao=d;$('btnGravar').classList.remove('foto');$('camEstado').textContent='Gravar até '+d+' segundos'}
 function modoFoto(el){document.querySelectorAll('.modos span').forEach(s=>s.classList.remove('on'));el.classList.add('on');
 modoAtual='foto';$('btnGravar').classList.add('foto');$('camEstado').textContent='Carrega para tirar foto'}
-function modoTexto(){let t=prompt('Escreve o teu texto:');if(!t)return;
+function modoTexto(){let t=prompt('Escreve o teu texto:');if(!t||!antiBurla(t))return;
 videos.unshift({u:'hacker.africano7',d:t,som:somAtual,leg:t,idioma:idiomaAtual.slice(0,2),img:'https://picsum.photos/seed/texto'+Date.now()+'/600/1000',g:0,c:0,s:0,r:0,t:'ti'});
 fecharCamera();desenhar();alert('Texto publicado! 🎉')}
 function gravar(){
@@ -501,14 +639,15 @@ meusVideos.unshift(url);fecharCamera();desenhar();alert('Vídeo publicado com le
 gravador.start();$('camEstado').textContent='🔴 A gravar e a gerar legendas... fala!';
 setTimeout(()=>{if(gravador&&gravador.state=='recording'){gravador.stop();pararLegendas()}},duracao*1000)}
 function desenhar(f='ti'){
-let vs=f=='ti'?videos:videos.filter(x=>x.t==f||x.u.includes(f)||x.d.toLowerCase().includes(f));
+let vs=(f=='ti'?videos:videos.filter(x=>x.t==f||x.u.includes(f)||x.d.toLowerCase().includes(f)))
+.filter(x=>!bloqueados.includes(x.u));
 $('feed').innerHTML=vs.map(x=>{let e=estado[x.u]||{},n=(comentarios[x.u]||[]).length;
 let midia=x.img?`<img loading="lazy" src="${x.img}" style="width:100%;height:100%;object-fit:cover;filter:${x.filtro||''}">`
 :`<video src="${x.v}" loop playsinline preload="metadata" style="filter:${x.filtro||''}" onplay="this.playbackRate=${x.vel||1}" onclick="this.paused?this.play():this.pause()"></video>`;
 return `<article class="video">${midia}
-${legendasLigadas&&x.leg?`<div class="legendaVideo"><span>${x.leg}</span></div>`:''}
-<div class="info"><h3>@${x.u}</h3><p>${x.d} ${x.sticker||''}</p>
-<p onclick="alert('Som: ${x.som}')" style="cursor:pointer">🎵 ${x.som}</p>
+${legendasLigadas&&x.leg?`<div class="legendaVideo"><span>${esc(x.leg)}</span></div>`:''}
+<div class="info"><h3>@${esc(x.u)}</h3><p>${esc(x.d)} ${x.sticker||''}</p>
+<p onclick="alert('Som: ${esc(x.som)}')" style="cursor:pointer">🎵 ${esc(x.som)}</p>
 <p><button class="cinza" onclick="legendasLigadas=!legendasLigadas;desenhar()">CC ${legendasLigadas?'ligadas':'desligadas'}</button>
 <button class="cinza" onclick="traduzir('${x.u}')">🔤 Traduzir</button></p></div>
 <div class="acoes"><div class="avatar">🇦🇴<b onclick="this.remove()">+</b></div>
@@ -524,10 +663,13 @@ function copiarLink(){navigator.clipboard&&navigator.clipboard.writeText('https:
 function whats(){fecharP();window.open('https://wa.me/?text='+encodeURIComponent('Vê no Angola Live: https://angola-live-tau.vercel.app/@'+atual))}
 function naoInteressa(){fecharP();videos=videos.filter(v=>v.u!=atual);desenhar();alert('Menos assim')}
 function buscar(q){q=q.toLowerCase();let us=videos.filter(v=>v.u.includes(q)||v.d.toLowerCase().includes(q)||v.som.toLowerCase().includes(q));
-$('resultados').innerHTML='<h3>Utilizadores</h3>'+[...new Set(us.map(v=>v.u))].map(u=>`<div class="card linha"><span><b>@${u}</b></span><button class="acao" onclick="seguir(this)">Seguir</button></div>`).join('')
-+'<h3>Vídeos e sons</h3>'+us.map(v=>`<div class="card" onclick="abrir('feed');desenhar('${v.u}')" style="cursor:pointer">▶️ ${v.d}<br><small>🎵 ${v.som}</small></div>`).join('')}
-function publicar(inp){let f=inp.files[0];if(!f)return;let d=prompt('Legenda:','O meu vídeo');
+$('resultados').innerHTML='<h3>Utilizadores</h3>'+[...new Set(us.map(v=>v.u))].map(u=>`<div class="card linha"><span><b>@${esc(u)}</b></span><button class="acao" onclick="seguir(this)">Seguir</button></div>`).join('')
++'<h3>Vídeos e sons</h3>'+us.map(v=>`<div class="card" onclick="abrir('feed');desenhar('${v.u}')" style="cursor:pointer">▶️ ${esc(v.d)}<br><small>🎵 ${esc(v.som)}</small></div>`).join('')}
+function publicar(inp){let f=inp.files[0];if(!f)return;
+if(f.size>100*1024*1024)return alert('Vídeo demasiado grande. Máximo 100MB.');
+let d=prompt('Legenda:','O meu vídeo');
 if(d===null){rascunhos.push(f.name);localStorage.setItem('alRasc',JSON.stringify(rascunhos));atualizarRascunhos();alert('Rascunho');return}
+if(!antiBurla(d))return;
 let url=URL.createObjectURL(f);
 videos.unshift({u:'hacker.africano7',d:d,som:somAtual,leg:legendaAtual,idioma:idiomaAtual.slice(0,2),v:url,g:0,c:0,s:0,r:0,t:'ti',filtro:$('filtro').value,vel:$('velocidade').value,sticker:$('sticker').value});
 meusVideos.unshift(url);if(stream)fecharCamera();desenhar();abrir('feed');alert('Publicado!')}
@@ -536,35 +678,38 @@ function verRascunhos(){alert(rascunhos.length?rascunhos.join('\n'):'Sem rascunh
 function atualizarRascunhos(){$('nRascunhos').textContent=rascunhos.length+' ›'}
 function legenda(){escolherIdioma();alert('Idioma das legendas: '+idiomaAtual)}
 function trocarFoto(inp){let f=inp.files[0];if(!f)return;let el=$('minhaFoto');el.style.backgroundImage='url('+URL.createObjectURL(f)+')';el.firstChild.textContent=''}
-function guardarPerfil(){$('nomeTopo').textContent=$('eNome').value+'⌄';$('utilizador').textContent='@'+$('eUser').value;
+function guardarPerfil(){if(!antiBurla($('eBio').value))return;
+$('nomeTopo').textContent=$('eNome').value+'⌄';$('utilizador').textContent='@'+$('eUser').value;
 $('bioTexto').textContent=$('eBio').value;$('linkTexto').textContent=$('eLink').value;abrir('perfil');alert('Guardado')}
 function abrirComentarios(u){atual=u;$('ctitulo').textContent='Comentários · @'+u;let l=comentarios[u]||[];
-$('clista').innerHTML=l.length?l.map(c=>'<div class="card"><b>@hacker.africano7</b><br>'+c+'</div>').join(''):'<p>Sê o primeiro.</p>';
+$('clista').innerHTML=l.length?l.map(c=>'<div class="card"><b>@hacker.africano7</b><br>'+esc(c)+'</div>').join(''):'<p>Sê o primeiro.</p>';
 $('comentarios').classList.add('on')}
-function comentar(){let t=$('ctexto').value.trim();if(!t)return;
+function comentar(){let t=$('ctexto').value.trim();if(!t||!antiSpam()||!antiBurla(t))return;
 if(definicoes.palavra&&t.toLowerCase().includes(definicoes.palavra))return alert('Bloqueado');
 comentarios[atual]=comentarios[atual]||[];comentarios[atual].push(t);localStorage.setItem('alCom',JSON.stringify(comentarios));
 $('ctexto').value='';abrirComentarios(atual);desenhar()}
 function conversa(u){chatAtual=u;$('chatNome').textContent='@'+u;abrir('chat');mostrarChat()}
-function mostrarChat(){let l=chats[chatAtual]||['Olá!'];$('mensagens').innerHTML=l.map((m,i)=>`<div class="msg ${i%2?'eu':''}">${m}</div>`).join('')}
-function enviarMsg(){let t=$('msgTexto').value.trim();if(!t)return;chats[chatAtual]=chats[chatAtual]||['Olá!'];chats[chatAtual].push(t);
+function mostrarChat(){let l=chats[chatAtual]||['Olá!'];$('mensagens').innerHTML=l.map((m,i)=>`<div class="msg ${i%2?'eu':''}">${esc(m)}</div>`).join('')}
+function enviarMsg(){let t=$('msgTexto').value.trim();if(!t||!antiSpam()||!antiBurla(t))return;
+chats[chatAtual]=chats[chatAtual]||['Olá!'];chats[chatAtual].push(t);
 localStorage.setItem('alChats',JSON.stringify(chats));$('msgTexto').value='';mostrarChat()}
 async function abrirLive(){if(!podeLive())return;abrir('livecam');
 try{let s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
 $('cam').srcObject=s;$('liveEstado').textContent='Câmara ligada'}catch(e){$('liveEstado').textContent='Permite a câmara.'}}
 function pararLive(){if($('cam').srcObject)$('cam').srcObject.getTracks().forEach(t=>t.stop());abrir('criar')}
 function modelo(el){document.querySelectorAll('.modelos span').forEach(s=>s.classList.remove('on'));el.classList.add('on');desenharModelos(el.textContent)}
-function desenharModelos(nome='Para ti'){$('mgrelha').innerHTML=[1,2,3,4].map(i=>`<div onclick="$('videoInput').click()"><img loading="lazy" src="https://picsum.photos/seed/${nome}${i}/300/400"><small>${nome} ${i}</small></div>`).join('')}
+function desenharModelos(nome='Para ti'){$('mgrelha').innerHTML=[1,2,3,4].map(i=>`<div onclick="$('videoInput').click()"><img loading="lazy" src="https://picsum.photos/seed/${nome}${i}/300/400"><small>${esc(nome)} ${i}</small></div>`).join('')}
 function ptab(t,el){document.querySelectorAll('.ptabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');let c=$('pconteudo');
 if(t=='meus')c.innerHTML='<div class="grelha">'+meusVideos.map(v=>`<div><video src="${v}" preload="metadata"></video><small>▶ novo</small></div>`).join('')
 +meus.map((n,i)=>`<div><img loading="lazy" src="https://picsum.photos/seed/angola${i}/300/400"><small>▶ ${n}</small></div>`).join('')+'</div>';
 else if(t=='privados')c.innerHTML='<div class="vazio">🔒<h3>Vídeos privados</h3></div>';
 else{let l=lista(t=='guardados'?'guardado':t=='republicados'?'republicado':'gosto');
-c.innerHTML=l.length?'<div class="grelha">'+l.map(u=>`<div><img loading="lazy" src="https://picsum.photos/seed/${u}/300/400"><small>@${u}</small></div>`).join('')+'</div>':'<div class="vazio"><h3>Ainda está vazio</h3></div>'}}
+c.innerHTML=l.length?'<div class="grelha">'+l.map(u=>`<div><img loading="lazy" src="https://picsum.photos/seed/${u}/300/400"><small>@${esc(u)}</small></div>`).join('')+'</div>':'<div class="vazio"><h3>Ainda está vazio</h3></div>'}}
 function interruptor(k,r){return `<div class="card linha"><span>${r}</span><div class="switch ${definicoes[k]?'on':''}" onclick="alternar('${k}',this)"></div></div>`}
 function alternar(k,el){definicoes[k]=!definicoes[k];localStorage.setItem('alDef',JSON.stringify(definicoes));el.classList.toggle('on')}
 function ferramenta(t){$('menu').classList.remove('on');abrir('ferramenta');
 const p={
+seguranca:['🛡️ Centro de Segurança',segurancaHTML()],
 carteira:['👛 Carteira',carteiraHTML()],
 atividade:['🕐 Atividade',`<div class="card">❤️ ${lista('gosto').length} gostos</div><div class="card">🔖 ${lista('guardado').length} guardados</div>`],
 visitas:['👣 Quem viu o meu perfil','<div class="card">@kuduro.hits · hoje</div><div class="card">@humor.ao · ontem</div>'],
@@ -577,8 +722,9 @@ empresarial:['💼 Empresarial','<div class="card"><h3>Negócios</h3><p>Loja Ang
 definicoes:['⚙️ Definições e privacidade',
 interruptor('privada','🔒 Conta privada')+interruptor('comentarios','💬 Permitir comentários')
 +interruptor('dueto','👥 Permitir duetos')+interruptor('downloads','⬇️ Permitir downloads')
-+interruptor('doispassos','🛡️ Verificação em 2 passos')
-+`<div class="card">Idioma<select onchange="mudarIdioma(this.value)">
++`<div class="card linha"><span>🛡️ Verificação em 2 passos</span><button class="acao" onclick="ferramenta('seguranca')">${definicoes.segredo2fa?'Ativada ✅':'Ativar'}</button></div>
+<div class="card linha"><span>🔑 Chave de acesso</span><button class="acao" onclick="ferramenta('seguranca')">${definicoes.passkeyId?'Ativada ✅':'Ativar'}</button></div>
+<div class="card">Idioma<select onchange="mudarIdioma(this.value)">
 <option value="pt">🇦🇴 Português</option><option value="en">🇺🇸 English</option>
 <option value="fr">🇫🇷 Français</option><option value="es">🇪🇸 Español</option></select></div>
 <div class="card">Filtrar palavra<input id="palavra" value="${definicoes.palavra||''}">
