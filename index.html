@@ -2,9 +2,8 @@
 <html lang="pt"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angola Live</title>
-<link rel="preconnect" href="https://picsum.photos">
-<link rel="preconnect" href="https://commondatastorage.googleapis.com">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#000;color:#fff}body.claro{background:#fff;color:#111}
 .topo{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px;background:linear-gradient(#000a,transparent)}
@@ -61,7 +60,7 @@ body.claro .folha{background:#fff;color:#111}
 .partilha{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;font-size:12px}
 .partilha div{cursor:pointer}.partilha span{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#2a2a2c;font-size:26px}
 .grafico{display:flex;align-items:flex-end;gap:8px;height:120px}.grafico div{flex:1;background:#fe2c55;border-radius:6px 6px 0 0;text-align:center;font-size:11px}
-.msg{max-width:78%;padding:10px 14px;border-radius:18px;margin:8px 0;background:#2a2a2c;color:#fff}.msg.eu{margin-left:auto;background:#fe2c55}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;margin:8px 0;background:#2a2a2c;color:#fff;white-space:pre-wrap;line-height:1.45}.msg.eu{margin-left:auto;background:#fe2c55}
 .switch{width:52px;height:30px;border-radius:16px;background:#444;position:relative;cursor:pointer;flex:none}
 .switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff}
 .switch.on{background:#25c05e}.switch.on::after{left:25px}
@@ -93,8 +92,7 @@ body.claro .folha{background:#fff;color:#111}
 .pacotes b{font-size:20px;display:block}
 .metodos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .metodo{background:#fff;color:#111;border-radius:16px;padding:10px;cursor:pointer;min-height:132px;border:3px solid transparent;text-align:center}
-.metodo.on{border-color:#fe2c55}
-.metodo b{font-size:16px;display:block}.metodo small{color:#555}
+.metodo.on{border-color:#fe2c55}.metodo b{font-size:16px;display:block}.metodo small{color:#555}
 .metodo img{width:100%;height:72px;object-fit:contain;display:block;margin-bottom:6px}
 .cartaoVisual{background:#fff;color:#111;border-radius:18px;padding:20px;margin:14px 0;min-height:170px}
 .cartaoVisual img{width:100%;height:80px;object-fit:contain;display:block}
@@ -108,8 +106,11 @@ body.claro .folha{background:#fff;color:#111}
 .senhaBox{position:relative}.senhaBox span{position:absolute;right:14px;top:18px;font-size:22px;cursor:pointer}
 .codigo{font-size:28px;text-align:center;letter-spacing:8px}
 .cf-turnstile{display:flex;justify-content:center;margin:14px 0}
-.forca{height:8px;background:#333;border-radius:4px;overflow:hidden}
-.forca div{height:100%;width:0;background:#fe2c55}
+.forca{height:8px;background:#333;border-radius:4px;overflow:hidden}.forca div{height:100%;width:0;background:#fe2c55}
+.social{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#111;border:0;border-radius:12px;padding:13px;font-weight:bold;cursor:pointer;font-size:16px}
+.social img{width:26px;height:26px;object-fit:contain}
+#googleBtn{display:flex;justify-content:center;margin:10px 0;min-height:44px}
+#btnIA{position:fixed;right:14px;bottom:92px;z-index:7;width:60px;height:60px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#25f4ee,#fe2c55);font-size:30px;cursor:pointer;box-shadow:0 4px 18px #000a}
 </style></head><body>
 <section id="auth">
 <h1 style="text-align:center">🇦🇴 Angola Live</h1>
@@ -140,14 +141,29 @@ body.claro .folha{background:#fff;color:#111}
 <button class="cinza" style="width:100%" id="btnReenviar" onclick="reenviarCodigo()">Reenviar código por e-mail</button></div>
 <button class="acao" style="width:100%;padding:16px" id="btnAuth" onclick="enviarAuth()">Iniciar sessão</button>
 <button class="cinza" style="width:100%;padding:16px;margin-top:10px" onclick="loginPasskey()">🔑 Entrar com chave de acesso</button>
-<p style="text-align:center;opacity:.7">Opções de login: e-mail, Google, Facebook</p>
-<div class="linha"><button class="cinza" style="flex:1" onclick="loginSocial('Google')">G Google</button>
-<button class="cinza" style="flex:1" onclick="loginSocial('Facebook')">f Facebook</button></div>
+<p style="text-align:center;opacity:.7">Ou continua com</p>
+<div id="googleBtn"></div>
+<div class="linha">
+<button class="social" onclick="loginGoogle()"><img src="https://developers.google.com/identity/images/g-logo.png" alt="Google">Google</button>
+<button class="social" onclick="loginFacebook()"><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg" alt="Facebook">Facebook</button></div>
 </section>
 <header class="topo" id="topo"><button class="icone" onclick="abrir('lives')">📺</button>
 <nav class="tabs"><span onclick="filtrar('comunidade',this)">Comunidade</span><span onclick="filtrar('seguir',this)">A seguir</span><span class="on" onclick="filtrar('ti',this)">Para Ti</span></nav>
 <button class="icone" onclick="abrir('pesquisa')">🔍</button></header>
 <main id="feed"></main>
+<button id="btnIA" onclick="abrir('ia')">🤖</button>
+<section class="pagina" id="ia" style="padding-top:16px">
+<div class="cabeca"><span onclick="abrir('feed')" style="font-size:24px;cursor:pointer">←</span><b>🤖 IA Angola Live</b><span></span></div>
+<p style="opacity:.8">Pergunta qualquer coisa, ou usa os atalhos:</p>
+<span class="chip" onclick="atalhoIA('Cria 5 legendas virais para um vídeo de kuduro em Luanda, com emojis')">✍️ Legendas</span>
+<span class="chip" onclick="atalhoIA('Dá-me 10 hashtags virais de Angola para TikTok')">🏷️ Hashtags</span>
+<span class="chip" onclick="atalhoIA('Dá-me 5 ideias de vídeos virais para fazer hoje em Angola, com pouco dinheiro')">🎬 Ideias de vídeo</span>
+<span class="chip" onclick="atalhoIA('Como ganho seguidores e dinheiro no Angola Live? Explica passo a passo')">💸 Ganhar dinheiro</span>
+<span class="chip" onclick="atalhoIA('Isto é burla? Analisa: manda-me o código de confirmação e ganhas 50.000 Kz')">🛡️ É burla?</span>
+<div id="iaMensagens" style="min-height:48vh;padding-top:10px">
+<div class="msg">Olá! 🇦🇴 Sou a IA do Angola Live. Posso criar legendas, hashtags, ideias de vídeos e ajudar-te a crescer. O que queres fazer?</div></div>
+<div class="linha"><input id="iaTexto" placeholder="Pergunta à IA..." style="flex:1" onkeydown="if(event.key=='Enter')perguntarIA()">
+<button class="acao" id="btnPerguntar" onclick="perguntarIA()">Enviar</button></div></section>
 <section class="pagina" id="camera">
 <video id="cam2" autoplay playsinline muted></video><div id="contagem"></div>
 <div id="legendaAoVivo"></div>
@@ -159,7 +175,7 @@ body.claro .folha{background:#fff;color:#111}
 <div onclick="flash()"><span>⚡</span>Flash</div>
 <div onclick="temporizador()"><span>⏱️</span>Tempo</div>
 <div onclick="formato()"><span>🖼️</span>Formato</div>
-<div onclick="alert('Efeitos nas carinhas em baixo')"><span>✨</span>Efeitos</div>
+<div onclick="abrir('ia')"><span>🤖</span>IA</div>
 </div></div>
 <div class="camBaixo">
 <nav class="modos"><span onclick="modo(this,600)">10 min</span><span class="on" onclick="modo(this,60)">60 s</span>
@@ -181,7 +197,7 @@ body.claro .folha{background:#fff;color:#111}
 <section class="pagina" id="criar" style="padding-top:16px">
 <div class="cabeca"><span onclick="abrir('feed')" style="font-size:24px;cursor:pointer">✕</span><b style="letter-spacing:2px">CREATE</b><span style="width:24px"></span></div>
 <div class="ferramentas"><div onclick="$('fotoInput').click()"><span>🖼️</span>Editor de fotos</div>
-<div onclick="legenda()"><span>💬</span>Legendas</div><div onclick="alert('Editor abaixo')"><span>✂️</span>Editor</div></div>
+<div onclick="legenda()"><span>💬</span>Legendas</div><div onclick="abrir('ia')"><span>🤖</span>IA</div></div>
 <div class="novo" onclick="$('videoInput').click()"><div style="font-size:44px">＋</div><h2>Novo vídeo</h2><p>Escolhe da galeria e publica</p></div>
 <div class="card">🎨 Filtro<select id="filtro"><option value="">Normal</option><option value="grayscale(1)">Preto e branco</option><option value="sepia(1)">Sépia</option><option value="saturate(2)">Vivo</option></select>
 ⏩ Velocidade<select id="velocidade"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
@@ -208,6 +224,7 @@ body.claro .folha{background:#fff;color:#111}
 <div class="card linha"><span>🎵 Kuduro Hits<br><small>@kuduro.hits</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div>
 <div class="card linha"><span>😂 Humor AO<br><small>@humor.ao</small></span><button class="acao" onclick="seguir(this)">Seguir</button></div></section>
 <section class="pagina" id="entrada"><h2>📥 C. de entrada</h2><h3>Mensagens</h3>
+<div class="card linha" onclick="conversa('ia')" style="cursor:pointer"><span>🤖 <b>IA Angola Live</b> 🟢</span><span>›</span></div>
 <div class="card linha" onclick="conversa('kuduro.hits')" style="cursor:pointer"><span>🎵 <b>@kuduro.hits</b> 🟢</span><span>›</span></div>
 <div class="card linha" onclick="conversa('humor.ao')" style="cursor:pointer"><span>😂 <b>@humor.ao</b></span><span>›</span></div>
 <h3>Atividade</h3><div class="card">❤️ Angola Oficial gostou do teu vídeo</div>
@@ -239,6 +256,7 @@ Bio<input id="eBio" placeholder="Conta quem és...">Link<input id="eLink" placeh
 <input type="file" id="videoInput" accept="video/*" hidden onchange="publicar(this)">
 <input type="file" id="fotoInput" accept="image/*" hidden onchange="if(this.files[0])alert('Foto: '+this.files[0].name)">
 <div id="menu" class="fundo" onclick="if(event.target==this)this.classList.remove('on')"><div class="folha"><div class="puxador"></div>
+<div class="item" onclick="abrir('ia')"><span>🤖</span>IA Angola Live</div>
 <div class="item" onclick="ferramenta('seguranca')"><span>🛡️</span>Centro de Segurança</div>
 <div class="item" onclick="ferramenta('carteira')"><span>👛</span>Carteira</div>
 <div class="item" onclick="ferramenta('atividade')"><span>🕐</span>Centro de atividade</div>
@@ -253,8 +271,7 @@ Bio<input id="eBio" placeholder="Conta quem és...">Link<input id="eLink" placeh
 <div id="pagamento" class="fundo"><div class="folha"><div class="puxador"></div>
 <div class="cabeca"><h3 id="pagTitulo">Pagar</h3><span onclick="$('pagamento').classList.remove('on')" style="font-size:24px;cursor:pointer">✕</span></div>
 <p>Saldo atual: 🪙 <b id="pagSaldo"></b> moedas</p>
-<div class="metodos" id="metodos"></div>
-<div id="pagForm"></div>
+<div class="metodos" id="metodos"></div><div id="pagForm"></div>
 <button class="acao" style="width:100%;padding:16px" onclick="confirmarPagamento()">Confirmar pagamento</button>
 </div></div>
 <div id="comentarios" class="fundo" onclick="if(event.target==this)this.classList.remove('on')"><div class="folha"><div class="puxador"></div>
@@ -279,6 +296,42 @@ Bio<input id="eBio" placeholder="Conta quem és...">Link<input id="eLink" placeh
 <script>
 let $=id=>document.getElementById(id);
 let esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GOOGLE_CLIENT_ID='91556541418-ktb1kd18tnnnggali6pbdsfogiuc5bca.apps.googleusercontent.com';
+const GEMINI_KEY='AQ.Ab8RN6JpTJ39B_pxNdjImT8swiIyK3wY6WN9_bwJ8fv0j5kekg';
+let historicoIA=[];
+function atalhoIA(t){$('iaTexto').value=t;perguntarIA()}
+async function perguntarIA(){
+let t=$('iaTexto').value.trim();if(!t)return;
+$('iaTexto').value='';
+$('iaMensagens').innerHTML+='<div class="msg eu">'+esc(t)+'</div><div class="msg" id="iaPensar">🤖 A pensar...</div>';
+window.scrollTo(0,document.body.scrollHeight);
+historicoIA.push({role:'user',parts:[{text:t}]});
+try{
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+GEMINI_KEY,{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({systemInstruction:{parts:[{text:'És a IA do Angola Live, app de vídeos de Angola. Responde em português de Angola, curto, direto, com emojis. Ajuda com legendas, hashtags, ideias de vídeos, kuduro, Luanda, ganhar seguidores e detetar burlas. Nunca peças senhas nem códigos.'}]},contents:historicoIA})});
+let j=await r.json();
+let resposta=(j.candidates&&j.candidates[0].content.parts.map(p=>p.text).join(''))||('Erro: '+JSON.stringify(j.error||j));
+historicoIA.push({role:'model',parts:[{text:resposta}]});
+$('iaPensar').outerHTML='<div class="msg">'+esc(resposta)+'</div>'}
+catch(e){$('iaPensar').outerHTML='<div class="msg">Sem internet ou chave da IA inválida. Tenta outra vez.</div>'}
+window.scrollTo(0,document.body.scrollHeight)}
+function respostaGoogle(resposta){
+try{
+let dados=JSON.parse(decodeURIComponent(escape(atob(resposta.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
+conta={nome:dados.name,user:dados.email.split('@')[0].replace(/[^a-z0-9.]/gi,'.').toLowerCase(),email:dados.email,pais:'AO',idade:18,foto:dados.picture};
+localStorage.setItem('alConta',JSON.stringify(conta));
+if(dados.picture){$('minhaFoto').style.backgroundImage='url('+dados.picture+')';$('minhaFoto').firstChild.textContent=''}
+entrarNaApp(dados.name)}
+catch(e){alert('Login Google falhou. Tenta outra vez.')}}
+function iniciarGoogle(){
+if(!window.google||!google.accounts)return setTimeout(iniciarGoogle,500);
+google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:respostaGoogle});
+google.accounts.id.renderButton($('googleBtn'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'pt',width:320})}
+function loginGoogle(){
+if(window.google&&google.accounts){google.accounts.id.prompt()}
+else alert('Google ainda a carregar, espera 2 segundos')}
+function loginFacebook(){alert('Facebook real: falta criar o app em developers.facebook.com para termos o ID. Fazemos a seguir, como fizemos no Google.')}
 let videos=[
 {u:'angola.oficial',d:'Bem-vindo #angola',som:'som original',leg:'Bem-vindo ao Angola Live',idioma:'pt',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',g:171,c:8,s:5,r:1,t:'ti'},
 {u:'kuduro.hits',d:'Novo som #kuduro',som:'Kuduro Pesado',leg:'Este é o novo som de kuduro',idioma:'pt',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',g:342,c:21,s:18,r:7,t:'seguir'},
@@ -406,7 +459,7 @@ catch(e){alert('Chave de acesso não confirmada.\n'+e.message)}}
 function segurancaHTML(){let pontos=20;
 if(conta)pontos+=20;if(definicoes.segredo2fa)pontos+=30;if(definicoes.passkeyId)pontos+=30;
 return `<div class="card"><h3>🛡️ Pontuação de segurança: ${pontos}/100</h3>
-<p>✅ CAPTCHA Cloudflare no login</p><p>✅ Anti-burla, anti-spam, anti-hacker (XSS)</p>
+<p>✅ CAPTCHA Cloudflare no login</p><p>✅ Login Google real</p><p>✅ Anti-burla, anti-spam, anti-hacker (XSS)</p>
 <p>📱 Dispositivo atual: ${localStorage.getItem('alDispositivo')||'este'}</p>
 <p>🚫 Bloqueados: ${bloqueados.length?bloqueados.map(u=>'@'+esc(u)).join(', '):'nenhum'}</p></div>
 <div class="card"><h3>🔐 Verificação de dois fatores</h3>
@@ -445,7 +498,6 @@ let i=setInterval(()=>{b.textContent='Reenviar em '+s+'s';s--;
 if(s<0){clearInterval(i);b.disabled=false;b.textContent='Reenviar código por e-mail'}},1000)}
 function esqueciSenha(){if(!$('authEmail').value.includes('@'))return alert('Escreve o teu e-mail primeiro');
 gerarCodigo();alert('Usa o código para criar nova senha.')}
-function loginSocial(nome){alert('Login com '+nome);entrarNaApp(nome)}
 async function enviarAuth(){
 let bloqueio=Number(localStorage.getItem('alBloqueioAte')||0);
 if(Date.now()<bloqueio)return alert('🚫 Muitas tentativas. Espera '+Math.ceil((bloqueio-Date.now())/1000)+' segundos.');
@@ -484,6 +536,7 @@ alert('✅ Bem-vindo, '+nome+'!')}
 function terminarSessao(){if(!confirm('Terminar sessão?'))return;
 localStorage.removeItem('alConta');conta=null;codigoAtual='';captchaToken='';
 if(window.turnstile)turnstile.reset();
+if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();
 $('codigoBox').style.display='none';$('auth').classList.add('on');authTab('login')}
 function podeLive(){
 if(conta&&conta.idade<18){alert('🔞 Menor de 18 anos não pode fazer LIVE.');return false}
@@ -688,7 +741,7 @@ function comentar(){let t=$('ctexto').value.trim();if(!t||!antiSpam()||!antiBurl
 if(definicoes.palavra&&t.toLowerCase().includes(definicoes.palavra))return alert('Bloqueado');
 comentarios[atual]=comentarios[atual]||[];comentarios[atual].push(t);localStorage.setItem('alCom',JSON.stringify(comentarios));
 $('ctexto').value='';abrirComentarios(atual);desenhar()}
-function conversa(u){chatAtual=u;$('chatNome').textContent='@'+u;abrir('chat');mostrarChat()}
+function conversa(u){if(u=='ia'){abrir('ia');return}chatAtual=u;$('chatNome').textContent='@'+u;abrir('chat');mostrarChat()}
 function mostrarChat(){let l=chats[chatAtual]||['Olá!'];$('mensagens').innerHTML=l.map((m,i)=>`<div class="msg ${i%2?'eu':''}">${esc(m)}</div>`).join('')}
 function enviarMsg(){let t=$('msgTexto').value.trim();if(!t||!antiSpam()||!antiBurla(t))return;
 chats[chatAtual]=chats[chatAtual]||['Olá!'];chats[chatAtual].push(t);
@@ -735,11 +788,13 @@ $('ftitulo').textContent=p[t][0];$('fconteudo').innerHTML=p[t][1]}
 function abrir(id,el){document.querySelectorAll('.pagina').forEach(p=>p.classList.remove('on'));
 $('feed').style.display=id=='feed'?'block':'none';$('topo').style.display=id=='feed'?'flex':'none';
 $('barra').style.display=(id=='criar'||id=='livecam'||id=='camera')?'none':'flex';
+$('btnIA').style.display=(id=='camera'||id=='ia')?'none':'block';
 if(id!='feed')$(id).classList.add('on');
 if(el){document.querySelectorAll('.barra div').forEach(d=>d.classList.remove('on'));el.classList.add('on')}}
 function filtrar(f,el){document.querySelectorAll('.tabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');desenhar(f)}
 function seguir(b){b.textContent=b.textContent=='Seguir'?'A seguir ✓':'Seguir'}
-desenhar();desenharModelos();desenharPresentes();atualizarRascunhos();buscar('');ptab('meus',document.querySelector('.ptabs span'));
+desenhar();desenharModelos();desenharPresentes();atualizarRascunhos();buscar('');ptab('meus',document.querySelector('.ptabs span'));iniciarGoogle();
 if(!conta)$('auth').classList.add('on');
-else{$('nomeTopo').textContent=conta.nome+'⌄';$('utilizador').textContent='@'+conta.user}
+else{$('nomeTopo').textContent=conta.nome+'⌄';$('utilizador').textContent='@'+conta.user;
+if(conta.foto){$('minhaFoto').style.backgroundImage='url('+conta.foto+')';$('minhaFoto').firstChild.textContent=''}}
 </script></body></html>
