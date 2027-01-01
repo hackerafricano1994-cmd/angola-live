@@ -9,6 +9,8 @@
 .icone{font-size:22px;width:38px;height:38px;background:none;border:0;color:inherit;cursor:pointer}
 #feed{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory}.video{position:relative;height:100vh;scroll-snap-align:start;background:#111}
 video{width:100%;height:100%;object-fit:cover}.info{position:absolute;left:14px;bottom:92px;right:86px;text-shadow:0 1px 4px #000}
+.legendaVideo{position:absolute;left:12px;right:86px;bottom:210px;text-align:center;z-index:2}
+.legendaVideo span{background:#000c;color:#fff;padding:6px 12px;border-radius:8px;font-size:18px;font-weight:bold;line-height:1.5}
 .acoes{position:absolute;right:10px;bottom:92px;display:flex;flex-direction:column;gap:14px;align-items:center}
 .acoes button{background:none;border:0;color:#fff;font-size:32px;width:54px;height:54px;padding:0;cursor:pointer}
 .acoes small{display:block;font-size:13px;font-weight:bold}
@@ -64,7 +66,7 @@ body.claro .folha{background:#fff;color:#111}
 #camera{padding:0;background:#000}
 #cam2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1a1a2e}
 .camTopo{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px;z-index:3;text-shadow:0 1px 4px #000}
-.somBtn{background:#0008;color:#fff;border:0;border-radius:22px;padding:9px 16px;font-weight:bold;cursor:pointer}
+.somBtn{background:#0008;color:#fff;border:0;border-radius:22px;padding:9px 16px;font-weight:bold;cursor:pointer;display:block;margin-bottom:8px}
 .camLado{display:flex;flex-direction:column;gap:20px;text-align:center;font-size:11px}
 .camLado div{cursor:pointer}.camLado span{font-size:26px;display:block}
 .camBaixo{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px;text-align:center;text-shadow:0 1px 4px #000}
@@ -78,6 +80,8 @@ body.claro .folha{background:#fff;color:#111}
 .camTabs span{opacity:.65;cursor:pointer}.camTabs .on{opacity:1}
 .galeria{width:44px;height:44px;border-radius:8px;border:2px solid #fff;background:linear-gradient(135deg,#25f4ee,#fe2c55);display:grid;place-items:center;font-size:20px;cursor:pointer}
 #contagem{position:absolute;inset:0;display:none;place-items:center;font-size:110px;font-weight:bold;z-index:4}
+#legendaAoVivo{position:absolute;left:16px;right:16px;bottom:300px;text-align:center;z-index:3}
+#legendaAoVivo span{background:#000c;padding:8px 14px;border-radius:10px;font-size:20px;font-weight:bold;line-height:1.5}
 </style></head><body>
 <header class="topo" id="topo"><button class="icone" onclick="abrir('lives')">📺</button>
 <nav class="tabs"><span onclick="filtrar('comunidade',this)">Comunidade</span><span onclick="filtrar('seguir',this)">A seguir</span><span class="on" onclick="filtrar('ti',this)">Para Ti</span></nav>
@@ -85,8 +89,10 @@ body.claro .folha{background:#fff;color:#111}
 <main id="feed"></main>
 <section class="pagina" id="camera">
 <video id="cam2" autoplay playsinline muted></video><div id="contagem"></div>
+<div id="legendaAoVivo"></div>
 <div class="camTopo"><span onclick="fecharCamera()" style="font-size:28px;cursor:pointer">✕</span>
-<button class="somBtn" id="somBtn" onclick="adicionarSom()">🎵 Adicionar som</button>
+<div><button class="somBtn" id="somBtn" onclick="adicionarSom()">🎵 Adicionar som</button>
+<button class="somBtn" id="idiomaBtn" onclick="escolherIdioma()">🇦🇴 Português · Legendas</button></div>
 <div class="camLado">
 <div onclick="virarCamera()"><span>🔄</span>Virar</div>
 <div onclick="flash()"><span>⚡</span>Flash</div>
@@ -200,9 +206,9 @@ Bio<input id="eBio" placeholder="Conta quem és...">Link<input id="eLink" placeh
 <script>
 let $=id=>document.getElementById(id);
 let videos=[
-{u:'angola.oficial',d:'Bem-vindo #angola',som:'som original',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',g:171,c:8,s:5,r:1,t:'ti'},
-{u:'kuduro.hits',d:'Novo som #kuduro',som:'Kuduro Pesado',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',g:342,c:21,s:18,r:7,t:'seguir'},
-{u:'humor.ao',d:'Só em Luanda #humor',som:'som original',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',g:980,c:64,s:90,r:33,t:'comunidade'}];
+{u:'angola.oficial',d:'Bem-vindo #angola',som:'som original',leg:'Bem-vindo ao Angola Live',idioma:'pt',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',g:171,c:8,s:5,r:1,t:'ti'},
+{u:'kuduro.hits',d:'Novo som #kuduro',som:'Kuduro Pesado',leg:'Este é o novo som de kuduro',idioma:'pt',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',g:342,c:21,s:18,r:7,t:'seguir'},
+{u:'humor.ao',d:'Só em Luanda #humor',som:'som original',leg:'Só acontece em Luanda',idioma:'pt',v:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',g:980,c:64,s:90,r:33,t:'comunidade'}];
 let meus=[11,100,76,92,589,204,37,450,128],meusVideos=[],atual='',chatAtual='';
 let estado=JSON.parse(localStorage.getItem('al3')||'{}');
 let comentarios=JSON.parse(localStorage.getItem('alCom')||'{}');
@@ -211,11 +217,34 @@ let definicoes=JSON.parse(localStorage.getItem('alDef')||'{}');
 let chats=JSON.parse(localStorage.getItem('alChats')||'{}');
 let lista=k=>Object.keys(estado).filter(u=>estado[u][k]);
 let stream=null,gravador=null,pedacos=[],modoAtual='video',duracao=60,frente=true,somAtual='som original',efeitoAtual='';
+let idiomaAtual='pt-PT',legendaAtual='',reconhecimento=null,legendasLigadas=true;
+const idiomas={'1':['pt-PT','🇦🇴 Português'],'2':['pt-BR','🇧🇷 Português Brasil'],'3':['en-US','🇺🇸 English'],'4':['fr-FR','🇫🇷 Français'],'5':['es-ES','🇪🇸 Español'],'6':['de-DE','🇩🇪 Deutsch']};
+function escolherIdioma(){let n=prompt('País / idioma das legendas:\n1 🇦🇴 Português\n2 🇧🇷 Brasil\n3 🇺🇸 English\n4 🇫🇷 Français\n5 🇪🇸 Español\n6 🇩🇪 Deutsch','1');
+if(idiomas[n]){idiomaAtual=idiomas[n][0];$('idiomaBtn').textContent=idiomas[n][1]+' · Legendas'}}
+function ouvirLegendas(){
+let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$('camEstado').textContent='Legendas automáticas não suportadas neste navegador';return}
+reconhecimento=new SR();reconhecimento.lang=idiomaAtual;
+reconhecimento.continuous=true;reconhecimento.interimResults=true;
+reconhecimento.onresult=e=>{let texto='';
+for(let r of e.results)texto+=r[0].transcript+' ';
+legendaAtual=texto.trim();
+$('legendaAoVivo').innerHTML='<span>'+legendaAtual+'</span>'};
+reconhecimento.onerror=()=>{};
+try{reconhecimento.start()}catch(e){}}
+function pararLegendas(){if(reconhecimento){try{reconhecimento.stop()}catch(e){}reconhecimento=null}}
+async function traduzir(u){
+let v=videos.find(x=>x.u==u);if(!v||!v.leg)return alert('Sem legendas neste vídeo');
+let destino=prompt('Traduzir para:\nen English\nfr Français\nes Español\npt Português','en');
+if(!destino)return;
+try{let r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(v.leg)+'&langpair='+(v.idioma||'pt')+'|'+destino);
+let j=await r.json();v.leg=j.responseData.translatedText;v.idioma=destino;desenhar()}
+catch(e){alert('Sem internet para traduzir')}}
 async function abrirCamera(){abrir('camera');
 try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:frente?'user':'environment'},audio:true});
 $('cam2').srcObject=stream;$('camEstado').textContent='Carrega no botão para gravar'}
 catch(e){$('camEstado').textContent='Permite a câmara no navegador'}}
-function fecharCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;abrir('feed')}
+function fecharCamera(){pararLegendas();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;abrir('feed')}
 function virarCamera(){frente=!frente;if(stream)stream.getTracks().forEach(t=>t.stop());abrirCamera()}
 function flash(){let t=stream&&stream.getVideoTracks()[0];
 if(t&&t.getCapabilities&&t.getCapabilities().torch){t.applyConstraints({advanced:[{torch:true}]});alert('Flash ligado ⚡')}
@@ -231,29 +260,34 @@ modoAtual='video';duracao=d;$('btnGravar').classList.remove('foto');$('camEstado
 function modoFoto(el){document.querySelectorAll('.modos span').forEach(s=>s.classList.remove('on'));el.classList.add('on');
 modoAtual='foto';$('btnGravar').classList.add('foto');$('camEstado').textContent='Carrega para tirar foto'}
 function modoTexto(){let t=prompt('Escreve o teu texto:');if(!t)return;
-videos.unshift({u:'hacker.africano7',d:t,som:somAtual,img:'https://picsum.photos/seed/texto'+Date.now()+'/600/1000',g:0,c:0,s:0,r:0,t:'ti'});
+videos.unshift({u:'hacker.africano7',d:t,som:somAtual,leg:t,idioma:idiomaAtual.slice(0,2),img:'https://picsum.photos/seed/texto'+Date.now()+'/600/1000',g:0,c:0,s:0,r:0,t:'ti'});
 fecharCamera();desenhar();alert('Texto publicado! 🎉')}
 function gravar(){
 if(modoAtual=='foto'){let c=document.createElement('canvas');c.width=$('cam2').videoWidth||600;c.height=$('cam2').videoHeight||1000;
 c.getContext('2d').drawImage($('cam2'),0,0);
-videos.unshift({u:'hacker.africano7',d:prompt('Legenda da foto:','A minha foto 🇦🇴')||'Foto',som:somAtual,img:c.toDataURL(),g:0,c:0,s:0,r:0,t:'ti',filtro:efeitoAtual});
+videos.unshift({u:'hacker.africano7',d:prompt('Legenda da foto:','A minha foto 🇦🇴')||'Foto',som:somAtual,leg:legendaAtual,idioma:idiomaAtual.slice(0,2),img:c.toDataURL(),g:0,c:0,s:0,r:0,t:'ti',filtro:efeitoAtual});
 fecharCamera();desenhar();alert('Foto publicada! 📸');return}
-if(gravador&&gravador.state=='recording'){gravador.stop();return}
+if(gravador&&gravador.state=='recording'){gravador.stop();pararLegendas();return}
 if(!stream)return alert('Câmara desligada');
+legendaAtual='';$('legendaAoVivo').innerHTML='';ouvirLegendas();
 pedacos=[];gravador=new MediaRecorder(stream);
 gravador.ondataavailable=e=>pedacos.push(e.data);
 gravador.onstop=()=>{let url=URL.createObjectURL(new Blob(pedacos,{type:'video/webm'}));
-videos.unshift({u:'hacker.africano7',d:prompt('Legenda:','O meu vídeo 🇦🇴')||'Vídeo',som:somAtual,v:url,g:0,c:0,s:0,r:0,t:'ti',filtro:efeitoAtual});
-meusVideos.unshift(url);fecharCamera();desenhar();alert('Vídeo publicado! 🎉')};
-gravador.start();$('camEstado').textContent='🔴 A gravar... carrega outra vez para parar';
-setTimeout(()=>{if(gravador&&gravador.state=='recording')gravador.stop()},duracao*1000)}
+videos.unshift({u:'hacker.africano7',d:prompt('Legenda:','O meu vídeo 🇦🇴')||'Vídeo',som:somAtual,leg:legendaAtual,idioma:idiomaAtual.slice(0,2),v:url,g:0,c:0,s:0,r:0,t:'ti',filtro:efeitoAtual});
+meusVideos.unshift(url);fecharCamera();desenhar();alert('Vídeo publicado com legendas! 🎉')};
+gravador.start();$('camEstado').textContent='🔴 A gravar e a gerar legendas... fala!';
+setTimeout(()=>{if(gravador&&gravador.state=='recording'){gravador.stop();pararLegendas()}},duracao*1000)}
 function desenhar(f='ti'){
 let vs=f=='ti'?videos:videos.filter(x=>x.t==f||x.u.includes(f)||x.d.toLowerCase().includes(f));
 $('feed').innerHTML=vs.map(x=>{let e=estado[x.u]||{},n=(comentarios[x.u]||[]).length;
 let midia=x.img?`<img src="${x.img}" style="width:100%;height:100%;object-fit:cover;filter:${x.filtro||''}">`
 :`<video src="${x.v}" loop playsinline style="filter:${x.filtro||''}" onplay="this.playbackRate=${x.vel||1}" onclick="this.paused?this.play():this.pause()"></video>`;
 return `<article class="video">${midia}
-<div class="info"><h3>@${x.u}</h3><p>${x.d} ${x.sticker||''}</p><p onclick="alert('Som: ${x.som}')" style="cursor:pointer">🎵 ${x.som}</p></div>
+${legendasLigadas&&x.leg?`<div class="legendaVideo"><span>${x.leg}</span></div>`:''}
+<div class="info"><h3>@${x.u}</h3><p>${x.d} ${x.sticker||''}</p>
+<p onclick="alert('Som: ${x.som}')" style="cursor:pointer">🎵 ${x.som}</p>
+<p><button class="cinza" onclick="legendasLigadas=!legendasLigadas;desenhar()">CC ${legendasLigadas?'ligadas':'desligadas'}</button>
+<button class="cinza" onclick="traduzir('${x.u}')">🔤 Traduzir</button></p></div>
 <div class="acoes"><div class="avatar">🇦🇴<b onclick="this.remove()">+</b></div>
 <button onclick="marcar('${x.u}','gosto')">${e.gosto?'❤️':'🤍'}<small>${x.g+(e.gosto?1:0)}</small></button>
 <button onclick="abrirComentarios('${x.u}')">💬<small>${x.c+n}</small></button>
@@ -272,12 +306,12 @@ $('resultados').innerHTML='<h3>Utilizadores</h3>'+[...new Set(us.map(v=>v.u))].m
 function publicar(inp){let f=inp.files[0];if(!f)return;let d=prompt('Legenda:','O meu vídeo');
 if(d===null){rascunhos.push(f.name);localStorage.setItem('alRasc',JSON.stringify(rascunhos));atualizarRascunhos();alert('Rascunho');return}
 let url=URL.createObjectURL(f);
-videos.unshift({u:'hacker.africano7',d:d,som:somAtual,v:url,g:0,c:0,s:0,r:0,t:'ti',filtro:$('filtro').value,vel:$('velocidade').value,sticker:$('sticker').value});
+videos.unshift({u:'hacker.africano7',d:d,som:somAtual,leg:legendaAtual,idioma:idiomaAtual.slice(0,2),v:url,g:0,c:0,s:0,r:0,t:'ti',filtro:$('filtro').value,vel:$('velocidade').value,sticker:$('sticker').value});
 meusVideos.unshift(url);if(stream)fecharCamera();desenhar();abrir('feed');alert('Publicado!')}
 function agendar(){let h=prompt('Daqui a quantas horas?','2');if(h)alert('Agendado '+h+'h')}
 function verRascunhos(){alert(rascunhos.length?rascunhos.join('\n'):'Sem rascunhos.')}
 function atualizarRascunhos(){$('nRascunhos').textContent=rascunhos.length+' ›'}
-function legenda(){let d=prompt('Legenda:');if(d)alert('Guardada: '+d)}
+function legenda(){escolherIdioma();alert('Idioma das legendas: '+idiomaAtual+'\nGrava um vídeo a falar e elas aparecem sozinhas.')}
 function trocarFoto(inp){let f=inp.files[0];if(!f)return;let el=$('minhaFoto');el.style.backgroundImage='url('+URL.createObjectURL(f)+')';el.firstChild.textContent=''}
 function guardarPerfil(){$('nomeTopo').textContent=$('eNome').value+'⌄';$('utilizador').textContent='@'+$('eUser').value;
 $('bioTexto').textContent=$('eBio').value;$('linkTexto').textContent=$('eLink').value;abrir('perfil');alert('Guardado')}
