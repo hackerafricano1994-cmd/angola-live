@@ -3,6 +3,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angola Live</title>
   <script>
+let ultimoToque=0;
+document.addEventListener("touchend",e=>{
+let agora=Date.now();
+let x=e.changedTouches[0].clientX;
+let y=e.changedTouches[0].clientY;
+if(agora-ultimoToque<320){
+mostrarCoracao(x,y);
+let botao=[...document.querySelectorAll("div,span,button")].find(el=>["🤍","♡"].includes(el.textContent.trim()));
+if(botao)botao.click();
+ultimoToque=0;
+}else ultimoToque=agora;
+},{passive:true});
+document.addEventListener("dblclick",e=>mostrarCoracao(e.clientX,e.clientY));
+function mostrarCoracao(x,y){
+let c=document.createElement("div");
+c.textContent="❤️";
+c.style.cssText="position:fixed;left:"+(x-45)+"px;top:"+(y-45)+"px;font-size:90px;z-index:9999999;pointer-events:none;text-shadow:0 4px 20px rgba(0,0,0,.5)";
+document.body.appendChild(c);
+c.animate([
+{transform:"scale(.3) rotate(-12deg)",opacity:0},
+{transform:"scale(1.25) rotate(6deg)",opacity:1,offset:.35},
+{transform:"scale(1) translateY(-70px)",opacity:0}
+],{duration:850,easing:"ease-out"});
+setTimeout(()=>c.remove(),880);
+}
+</script>
+  <script>
 document.addEventListener("change",e=>{
 let s=e.target;if(s.tagName!=="SELECT")return;
 let v=(s.value+" "+s.options[s.selectedIndex].text).toLowerCase();
