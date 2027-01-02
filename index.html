@@ -2,6 +2,16 @@
 <html lang="pt"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angola Live</title>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+const app=initializeApp({apiKey:"AIzaSyDn5IUDfch-qSQbLc2kAZNadNzOirQKL-c",authDomain:"angola-live-5094d.firebaseapp.com",projectId:"angola-live-5094d",storageBucket:"angola-live-5094d.firebasestorage.app",messagingSenderId:"581956065018",appId:"1:581956065018:web:f408263b66cbb5d8671b43"});
+const auth=getAuth(app);
+window.registarReal=(e,s)=>createUserWithEmailAndPassword(auth,e,s);
+window.entrarReal=(e,s)=>signInWithEmailAndPassword(auth,e,s);
+window.sairReal=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{window.utilizadorReal=u;if(u)localStorage.setItem("firebaseEmail",u.email);else localStorage.removeItem("firebaseEmail");});
+</script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
