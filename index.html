@@ -2,6 +2,23 @@
 <html lang="pt"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angola Live</title>
+  <script>
+document.addEventListener("change",e=>{
+let s=e.target;if(s.tagName!=="SELECT")return;
+let v=(s.value+" "+s.options[s.selectedIndex].text).toLowerCase();
+let lang=v.includes("english")?"en":v.includes("fran")?"fr":v.includes("espa")?"es":"pt";
+let dic={
+en:{"Continuar com o Google":"Continue with Google","Continuar com o Facebook":"Continue with Facebook","Entrar com chave de acesso":"Log in with access key","Ou continua com":"Or continue with"},
+fr:{"Continuar com o Google":"Continuer avec Google","Continuar com o Facebook":"Continuer avec Facebook","Entrar com chave de acesso":"Se connecter avec une clé d'accès","Ou continua com":"Ou continuer avec"},
+es:{"Continuar com o Google":"Continuar con Google","Continuar com o Facebook":"Continuar con Facebook","Entrar com chave de acesso":"Entrar con clave de acceso","Ou continua com":"O continúa con"}
+}[lang]||{};
+setTimeout(()=>{
+let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let nos=[];
+while(walker.nextNode())nos.push(walker.currentNode);
+nos.forEach(n=>{for(let k in dic){if(n.nodeValue.includes(k))n.nodeValue=n.nodeValue.replace(k,dic[k]);}});
+},150);
+});
+</script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
