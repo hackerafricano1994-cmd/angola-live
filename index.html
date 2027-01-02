@@ -282,7 +282,9 @@ nos.forEach(n=>{for(let k in dic){if(n.nodeValue.includes(k))n.nodeValue=n.nodeV
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import{initializeAppCheck,ReCaptchaEnterpriseProvider}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 const app=initializeApp({apiKey:"AIzaSyDn5IUDfch-qSQbLc2kAZNadNzOirQKL-c",authDomain:"angola-live-5094d.firebaseapp.com",projectId:"angola-live-5094d",storageBucket:"angola-live-5094d.firebasestorage.app",messagingSenderId:"581956065018",appId:"1:581956065018:web:f408263b66cbb5d8671b43"});
+  initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider("6LffAlYuAAAAABH_cx1sWoEPq3D5hC8PbauaU5W9"),isTokenAutoRefreshEnabled:true});                                                  
 const auth=getAuth(app);
 window.registarReal=(e,s)=>createUserWithEmailAndPassword(auth,e,s);
 window.entrarReal=(e,s)=>signInWithEmailAndPassword(auth,e,s);
