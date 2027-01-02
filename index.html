@@ -3,6 +3,80 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angola Live</title>
   <script>
+function notificarProtecao(texto){
+let n=document.createElement("div");
+n.textContent=texto;
+n.style.cssText="position:fixed;top:14px;left:14px;right:14px;z-index:99999999;background:#1c1c1e;color:#fff;border:1px solid #fe2c55;border-radius:14px;padding:14px;font-family:sans-serif;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.6)";
+document.body.appendChild(n);
+setTimeout(()=>n.remove(),4500);
+if("Notification" in window&&Notification.permission==="granted"){
+new Notification("🛡️ Angola Live",{body:texto});
+}
+}
+let frasesBurla=["ganhaste um prémio","ganhou um prêmio","clica aqui urgente","verifica a tua conta","confirma a tua senha","envia o teu pin","multicaixa express pin","dinheiro grátis","investimento garantido","duplica o teu dinheiro","a tua conta será bloqueada","paga para desbloquear"];
+function linkPerigoso(url){
+try{
+let u=new URL(url,location.href);
+let host=u.hostname.toLowerCase();
+let seguros=["angola-live-tau.vercel.app","google.com","facebook.com","firebaseapp.com","github.com"];
+if(seguros.some(d=>host===d||host.endsWith("."+d)))return false;
+if(/^\d+\.\d+\.\d+\.\d+$/.test(host))return true;
+if(host.includes("xn--"))return true;
+if(/(login|verify|verificar|conta|senha|password|multicaixa|premio|prémio)/i.test(host+u.pathname))return true;
+if(["bit.ly","tinyurl.com","cutt.ly","rb.gy"].includes(host))return true;
+return false;
+}catch(e){return false;}
+}
+document.addEventListener("click",e=>{
+let a=e.target.closest("a");
+if(a&&a.href&&linkPerigoso(a.href)){
+e.preventDefault();e.stopPropagation();
+notificarProtecao("🛡️ Link perigoso bloqueado: "+a.href);
+}
+},true);
+function analisarMensagens(){
+document.querySelectorAll("div,p,span").forEach(el=>{
+if(el.dataset.protegido||el.children.length>3)return;
+let t=(el.textContent||"").toLowerCase().trim();
+if(t.length<15||t.length>500)return;
+if(frasesBurla.some(f=>t.includes(f))){
+el.dataset.protegido="1";
+el.style.border="1px solid #fe2c55";
+el.style.borderRadius="10px";
+el.style.padding="6px";
+let aviso=document.createElement("div");
+aviso.textContent="⚠️ Possível mensagem falsa / burla";
+aviso.style.cssText="color:#fe2c55;font-size:12px;font-weight:bold;margin-top:5px";
+el.appendChild(aviso);
+notificarProtecao("⚠️ Mensagem falsa detetada e marcada.");
+}
+});
+}
+new MutationObserver(()=>analisarMensagens()).observe(document.documentElement,{childList:true,subtree:true});
+setInterval(analisarMensagens,3000);
+document.addEventListener("click",e=>{
+let t=(e.target.textContent||"").trim().toLowerCase();
+let temSenha=document.querySelector('input[type="password"]');
+if(!temSenha||!(t.includes("iniciar sessão")||t.includes("entrar")||t==="login"))return;
+let agora=Date.now();
+let tentativas=JSON.parse(localStorage.getItem("tentativasLogin")||"[]").filter(x=>agora-x<120000);
+let bloqueadoAte=parseInt(localStorage.getItem("loginBloqueadoAte")||"0");
+if(agora<bloqueadoAte){
+e.preventDefault();e.stopPropagation();
+notificarProtecao("🛡️ Login bloqueado por força bruta. Espera "+Math.ceil((bloqueadoAte-agora)/1000)+" segundos.");
+return;
+}
+tentativas.push(agora);
+localStorage.setItem("tentativasLogin",JSON.stringify(tentativas));
+if(tentativas.length>=5){
+localStorage.setItem("loginBloqueadoAte",String(agora+60000));
+localStorage.removeItem("tentativasLogin");
+notificarProtecao("🛡️ Muitas tentativas! Login bloqueado por 60 segundos.");
+}
+},true);
+setTimeout(()=>notificarProtecao("🛡️ Proteção em tempo real ativa"),1500);
+</script>
+  <script>
 setInterval(()=>{
 if(sessionStorage.getItem("boasVindasAngola"))return;
 let textos=[...document.querySelectorAll("div,span,button")].map(e=>e.textContent.trim());
