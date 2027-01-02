@@ -30,6 +30,25 @@ document.getElementById("notifSim").onclick=()=>{c.remove();confirmado=true;if(u
 window.alert=m=>mostrarNotif(m,false);
 window.confirm=m=>{if(confirmado){confirmado=false;return true;}mostrarNotif(m,true);return false;};
 </script>
+  <script>
+document.addEventListener("click",async e=>{
+let b=e.target.closest("button");if(!b)return;
+let t=b.textContent.toLowerCase();
+let registar=t.includes("regist")||t.includes("criar conta");
+let entrar=t.includes("entrar")||t.includes("login")||t.includes("iniciar sessão");
+if(!registar&&!entrar)return;
+let email=document.querySelector("input[type=email]")||[...document.querySelectorAll("input")].find(i=>i.placeholder.toLowerCase().includes("mail"));
+let senha=document.querySelector("input[type=password]");
+if(!email||!senha||!email.value||!senha.value)return;
+e.preventDefault();e.stopPropagation();
+try{
+if(registar)await window.registarReal(email.value.trim(),senha.value);
+else await window.entrarReal(email.value.trim(),senha.value);
+alert(registar?"✅ Conta real criada!":"✅ Login real feito!");
+setTimeout(()=>location.reload(),1500);
+}catch(err){alert("❌ "+err.message);}
+},true);
+</script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
