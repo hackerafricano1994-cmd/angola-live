@@ -3,6 +3,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angola Live</title>
   <script>
+setInterval(()=>{
+let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let apagar=[];
+while(walker.nextNode()){
+let n=walker.currentNode;
+if(n.nodeValue.includes("github.com/hackerafricano1994-cmd/angola-live/edit"))apagar.push(n);
+}
+apagar.forEach(n=>n.remove());
+},500);
+</script>
+  <script>
 function notificarProtecao(texto){
 let n=document.createElement("div");
 n.textContent=texto;
