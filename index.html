@@ -53,6 +53,31 @@ setTimeout(()=>location.reload(),1500);
 input,select,textarea{width:86%!important;display:block;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
 label{display:block;width:86%;margin-left:auto;margin-right:auto}
 </style>
+  <script>
+const traducoes={
+en:{"Iniciar sessão":"Log in","Registrar":"Sign up","Registar":"Sign up","Senha":"Password","E-mail":"Email","Esqueci a senha":"Forgot password","Entrar com chave de acesso":"Log in with access key","Ou continua com":"Or continue with","Continuar com o Google":"Continue with Google","Terminar sessão":"Log out","Sim":"Yes","Não":"No","Perfil":"Profile","Início":"Home","Segurança":"Security","Idioma":"Language","Guardar":"Save","Cancelar":"Cancel","Pesquisar":"Search","Seguir":"Follow","Seguindo":"Following","Gostos":"Likes","Comentários":"Comments","Partilhar":"Share","Enviar":"Send","Nome":"Name","Utilizador":"Username","Criar conta":"Create account","Entrar":"Log in","Sair":"Log out","Definições":"Settings","Notificações":"Notifications","Mensagens":"Messages","Publicar":"Post","Carregar vídeo":"Upload video"},
+fr:{"Iniciar sessão":"Se connecter","Registrar":"S'inscrire","Senha":"Mot de passe","Esqueci a senha":"Mot de passe oublié","Ou continua com":"Ou continuer avec","Continuar com o Google":"Continuer avec Google","Perfil":"Profil","Início":"Accueil","Segurança":"Sécurité","Idioma":"Langue","Guardar":"Enregistrer","Cancelar":"Annuler","Pesquisar":"Rechercher","Seguir":"Suivre","Enviar":"Envoyer","Nome":"Nom","Entrar":"Se connecter","Sair":"Se déconnecter","Definições":"Paramètres","Notificações":"Notifications","Mensagens":"Messages"},
+es:{"Iniciar sessão":"Iniciar sesión","Registrar":"Registrarse","Senha":"Contraseña","Esqueci a senha":"Olvidé mi contraseña","Ou continua com":"O continúa con","Continuar com o Google":"Continuar con Google","Perfil":"Perfil","Início":"Inicio","Segurança":"Seguridad","Idioma":"Idioma","Guardar":"Guardar","Cancelar":"Cancelar","Pesquisar":"Buscar","Seguir":"Seguir","Enviar":"Enviar","Nome":"Nombre","Entrar":"Entrar","Sair":"Salir","Definições":"Ajustes","Notificações":"Notificaciones","Mensagens":"Mensajes"}
+};
+let textosOriginais=new WeakMap();
+function traduzirSite(lang){
+let dic=traducoes[lang]||{};
+let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let nos=[];while(walker.nextNode())nos.push(walker.currentNode);
+nos.forEach(n=>{
+if(!textosOriginais.has(n))textosOriginais.set(n,n.nodeValue);
+let original=textosOriginais.get(n);let limpo=original.trim();
+if(dic[limpo])n.nodeValue=original.replace(limpo,dic[limpo]);else n.nodeValue=original;
+});
+}
+document.addEventListener("change",e=>{
+let s=e.target;if(s.tagName!=="SELECT")return;
+let v=(s.value+" "+s.options[s.selectedIndex].text).toLowerCase();
+let lang=v.includes("english")||v=="en"?"en":v.includes("fran")?"fr":v.includes("espa")?"es":"pt";
+localStorage.setItem("idiomaSite",lang);traduzirSite(lang);
+});
+window.addEventListener("load",()=>traduzirSite(localStorage.getItem("idiomaSite")||"pt"));
+  </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
